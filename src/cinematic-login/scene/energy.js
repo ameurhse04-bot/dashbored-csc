@@ -65,7 +65,8 @@ export function createEnergy(scene, { paths, flareTop, wordmark }) {
         uniform vec3 uColor; uniform float uOpacity, uWidth; varying vec2 vUv;
         void main() {
           float r = length(vUv * 2.0 - 1.0);
-          float ring = exp(-pow((r - 0.92) / uWidth, 2.0));
+          float q = (r - 0.92) / uWidth;
+          float ring = exp(-q * q);
           float inner = smoothstep(0.92, 0.0, r) * 0.08;
           float a = (ring + inner) * uOpacity * step(r, 1.0);
           gl_FragColor = vec4(uColor * a, 1.0);
@@ -107,7 +108,8 @@ export function createEnergy(scene, { paths, flareTop, wordmark }) {
         float y = abs(vUv.y - 0.5) * 2.0;
         float core = exp(-y * y * 60.0) * (1.0 - x * x);
         float halo = exp(-y * y * 4.0) * (1.0 - x) * 0.18;
-        float glint = exp(-pow((vUv.x - fract(uTime * 0.12)) * 9.0, 2.0)) * exp(-y * y * 30.0);
+        float gx = (vUv.x - fract(uTime * 0.12)) * 9.0;
+        float glint = exp(-gx * gx) * exp(-y * y * 30.0);
         vec3 c = uColor * (core * 2.2 + halo) + vec3(1.0, 0.85, 0.7) * glint * 1.8;
         gl_FragColor = vec4(c * uOpacity, 1.0);
       }
