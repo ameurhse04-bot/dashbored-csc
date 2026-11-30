@@ -232,8 +232,9 @@ export function createCinematicLogin(container, userOptions = {}) {
     gsap.to(fade, {
       value: 1, duration: 0.25, ease: 'power2.in',
       onComplete: () => {
-        tl.seek('login', true);
-        tl.play();
+        tl.progress(1, true);
+        tl.pause();
+        onLoginShown();
         gsap.to(fade, { value: 0, duration: 0.7, ease: 'power2.out' });
       },
     });
