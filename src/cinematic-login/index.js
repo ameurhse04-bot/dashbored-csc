@@ -319,7 +319,12 @@ export function createCinematicLogin(container, userOptions = {}) {
     ui.setBusy(false);
     if (ok) {
       ui.setStatus('success', L.success);
-      await success();
+      // Never strand a verified user on the transition frame if a busy GPU
+      // delays GSAP's completion callback.
+      await Promise.race([
+        success(),
+        new Promise((resolve) => window.setTimeout(resolve, 2400)),
+      ]);
       opts.onSuccess?.(result, api);
     }
   }

@@ -58,6 +58,7 @@ export function createUI(container, opts) {
   const root = document.createElement('div');
   root.className = 'scl-root';
   root.setAttribute('data-phase', 'loading');
+  root.setAttribute('data-gate', String(Boolean(opts.gate)));
   const divisionChars = [...L.division].map((c) => `<span class="scl-char">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
   const identityChars = [...L.identity].map((c) => `<span class="scl-char">${esc(c)}</span>`).join('');
 

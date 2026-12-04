@@ -150,6 +150,10 @@
   border: 0;
 }
 
+.scl-root[data-gate="false"] .scl-gate {
+  display: none;
+}
+
 .scl-stage {
   position: absolute;
   inset: 0;

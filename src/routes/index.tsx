@@ -1,22 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import type { CinematicLogin } from "../cinematic-login";
+import { authenticateScada } from "@/lib/scada-auth.functions";
 import "../cinematic-login/styles.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SONATRACH CSC — Connexion HSE" },
+      { title: "SONATRACH CSC — Connexion SCADA" },
       {
         name: "description",
         content:
-          "Accès sécurisé à la plateforme Hygiène, Sécurité & Environnement de SONATRACH CSC, Division HSE Rhourde El Nouss.",
+          "Accès sécurisé à la plateforme SCADA de passation de consigne et de suivi HSE de SONATRACH CSC, Division HSE Rhourde El Nouss.",
       },
-      { property: "og:title", content: "SONATRACH CSC — Connexion HSE" },
+      { property: "og:title", content: "SONATRACH CSC — Connexion SCADA" },
       {
         property: "og:description",
         content:
-          "Expérience de connexion cinématique de la Division HSE Rhourde El Nouss.",
+          "Connexion cinématique à la plateforme SCADA de la Division HSE Rhourde El Nouss.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,9 +29,15 @@ export const Route = createFileRoute("/")({
 
 function CinematicLoginPage() {
   const hostRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const authenticate = useServerFn(authenticateScada);
+  const routerRef = useRef(router);
+  const authenticateRef = useRef(authenticate);
   const [bootState, setBootState] = useState<"loading" | "ready" | "error">(
     "loading",
   );
+  routerRef.current = router;
+  authenticateRef.current = authenticate;
 
   useEffect(() => {
     let cancelled = false;
@@ -43,11 +51,16 @@ function CinematicLoginPage() {
         login = createCinematicLogin(hostRef.current, {
           fontUrl: "/cinematic-login/fonts/barlow-extrabold.typeface.json",
           forgotHref: null,
-          onSubmit: async () => ({
-            ok: false,
-            message:
-              "Démo visuelle — reliez ce formulaire à votre authentification existante pour activer l’accès.",
-          }),
+          gate: false,
+          intro: "always",
+          onSubmit: async (credentials) =>
+            authenticateRef.current({ data: credentials }),
+          onSuccess: () => {
+            void routerRef.current.navigate({ to: "/scada" });
+          },
+          labels: {
+            cardSubtitle: "Plateforme SCADA · Hygiène, Sécurité & Environnement",
+          },
         });
         setBootState("ready");
       } catch (error) {

@@ -123,7 +123,7 @@
   --scl-gate-button-hover: oklch(0.3 0.055 245 / 34%);
   --scl-button-text: oklch(0.16 0.035 48);
   --scl-button-spinner: oklch(0.16 0.035 48 / 65%);
-  --scl-flash: oklch(0.96 0.025 75);
+  --scl-flash: oklch(0.105 0.022 252);
   --scl-font-body: "Barlow", "Segoe UI", sans-serif;
   --scl-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --scl-font-arabic: "Noto Sans Arabic", "Tahoma", sans-serif;
@@ -191,4 +191,65 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* Protected SCADA document, isolated from the cinematic layer's styles. */
+.scada-page {
+  position: fixed;
+  inset: 0;
+  min-width: 280px;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--scl-night-deep);
+}
+
+.scada-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--scl-night-deep);
+}
+
+.scada-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: var(--scl-gradient-gate);
+  color: var(--scl-text);
+}
+
+.scada-loading__mark {
+  font-family: var(--scl-font-display);
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+}
+
+.scada-loading__line {
+  width: 7.5rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--scl-border);
+}
+
+.scada-loading__line::after {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--scl-primary);
+  content: "";
+  animation: scl-loading-line 1.4s ease-in-out infinite;
+}
+
+.scada-loading p {
+  margin: 0;
+  color: var(--scl-text-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }

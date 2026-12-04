@@ -1,5 +1,9 @@
-# Cinematic login completion
+# SCADA website integration
 
-- [x] Build the scoped overlay, glass card, controls, gate, and responsive typography.
-- [x] Mount the independent cinematic layer on the home route without adding authentication.
-- [x] Verify the finished login in the preview at desktop and mobile sizes.
+- [x] Build and verify the cinematic login overlay.
+- [ ] Import the uploaded SCADA platform without its duplicate login screen.
+- [ ] Start the cinematic intro automatically without the “Entrer” gate.
+- [ ] Protect SCADA with the current medjeralli account and an encrypted session.
+- [ ] Connect successful login, SCADA navigation, and logout end to end.
+- [ ] Remove the yellow post-login screen and polish the signed-in SCADA presentation.
+- [ ] Verify desktop/mobile rendering and run the focused tests.
