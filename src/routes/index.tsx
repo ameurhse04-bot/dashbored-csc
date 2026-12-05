@@ -56,7 +56,7 @@ function CinematicLoginPage() {
           onSubmit: async (credentials) =>
             authenticateRef.current({ data: credentials }),
           onSuccess: () => {
-            void routerRef.current.navigate({ to: "/scada" });
+            window.location.assign("/scada");
           },
           labels: {
             cardSubtitle: "Plateforme SCADA · Hygiène, Sécurité & Environnement",
