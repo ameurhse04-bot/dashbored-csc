@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - The cinematic login and SCADA dashboard stay separate; authenticate through server-only functions and return SCADA HTML only after encrypted-session verification so credentials and protected content never ship to logged-out browsers.
+- SCADA session cookie uses SameSite=None + Secure + Partitioned: the Lovable preview runs the app in a cross-site iframe, where a Lax cookie is dropped and login loops back to `/`.
