@@ -1,5 +1,6 @@
 # SCADA website integration
 
+- [ ] Fix the SCADA logout button and verify session removal and return to login.
 - [x] Build and verify the cinematic login overlay.
 - [ ] Import the uploaded SCADA platform without its duplicate login screen.
 - [ ] Start the cinematic intro automatically without the “Entrer” gate.

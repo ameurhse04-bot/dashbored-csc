@@ -1,6 +1,5 @@
 import {
   createFileRoute,
-  useRouter,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/scada")({
 
 function ScadaPage() {
   const { html } = Route.useLoaderData();
-  const router = useRouter();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const logout = useServerFn(logoutScada);
   const logoutRef = useRef(logout);
@@ -70,14 +68,20 @@ function ScadaPage() {
 
       leavingRef.current = true;
       setLeaving(true);
-      await logoutRef.current();
-      await router.navigate({ to: "/", replace: true });
-      await router.invalidate();
+      try {
+        await logoutRef.current();
+        window.location.replace("/");
+      } catch (error) {
+        console.error("Unable to sign out of SCADA", error);
+        leavingRef.current = false;
+        setLeaving(false);
+        window.alert("La déconnexion a échoué. Veuillez réessayer.");
+      }
     }
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [router]);
+  }, []);
 
   return (
     <main className="scada-page" aria-label="Plateforme SCADA CSC RN HSE">

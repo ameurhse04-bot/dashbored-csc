@@ -3060,7 +3060,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openKey)closeItem()
 
 function logout(){
   closeItem();
-  window.parent.postMessage({type:"scada-logout"},window.location.origin);
+  window.parent.postMessage({type:"scada-logout"},window.parent.location.origin);
 }
 $("btnLogout").onclick=logout;
 document.addEventListener("pointerdown",e=>{
