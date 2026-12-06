@@ -807,6 +807,31 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
   #pvView img{max-width:100%!important;box-shadow:none!important;border-radius:0!important}
   .no-print{display:none!important}
 }
+
+/* Adaptive layout: compact sticky header + scrollable module tabs on tablets/phones */
+@media (max-width:900px){
+  .shell{display:block}
+  aside{position:sticky;top:0;z-index:20;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-inline-end:0;border-bottom:1px solid var(--line)}
+  aside .brand{flex:1;min-width:0;padding:0;margin:0;border:0}
+  aside .brand small{display:none}
+  aside .lbl{display:none}
+  aside .who{order:2;margin:0;padding:6px 8px;display:flex;align-items:center;gap:8px;min-width:0}
+  aside .who span{display:none}
+  aside .who .btn,#btnLogout{width:auto!important;margin:0!important;padding:6px 10px}
+  aside .nav{order:3;flex:0 0 auto;width:auto;white-space:nowrap;margin:0;padding:8px 12px;border:1px solid var(--line)}
+  aside .nav[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--cy)}
+  aside::after{content:"";order:2;flex-basis:100%}
+  .top{padding:10px 14px;gap:10px}
+  .clock{font-size:17px}
+  table{display:block;max-width:100%;overflow-x:auto}
+}
+@media (max-width:600px){
+  aside{flex-wrap:wrap}
+  aside .nav{font-size:13px}
+  .site{font-size:11px;flex-basis:100%;order:3}
+  .dlg,.ev-dlg{max-height:92svh;overflow:auto}
+  input,select,textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
