@@ -9,6 +9,7 @@ import { z } from "zod";
 interface ScadaSession {
   unlocked?: boolean;
   username?: string;
+  poste?: "Poste Jour" | "Poste Nuit";
 }
 
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -35,6 +36,7 @@ export const authenticateScada = createServerFn({ method: "POST" })
       username: z.string().min(1).max(128),
       password: z.string().min(1).max(256),
       remember: z.boolean(),
+      poste: z.enum(["Poste Jour", "Poste Nuit"]),
     }),
   )
   .handler(async ({ data }) => {
@@ -72,6 +74,7 @@ export const authenticateScada = createServerFn({ method: "POST" })
     await session.update({
       unlocked: true,
       username: expectedUsername,
+      poste: data.poste,
     });
     setResponseHeader("cache-control", "no-store");
 
@@ -91,8 +94,8 @@ export const getScadaDocument = createServerFn({ method: "GET" }).handler(
     }
 
     setResponseHeader("cache-control", "private, no-store");
-    const { scadaDocument } = await import("./scada-document.server");
-    return { html: scadaDocument };
+    const { scadaDocument, withPoste } = await import("./scada-document.server");
+    return { html: withPoste(scadaDocument, session.data.poste) };
   },
 );
 

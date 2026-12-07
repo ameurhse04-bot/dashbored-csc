@@ -1191,3 +1191,13 @@
     background: var(--scl-surface-fallback);
   }
 }
+
+.scl-poste { border: 0; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scl-poste__legend { grid-column: 1 / -1; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
+.scl-poste__opt { cursor: pointer; }
+.scl-poste__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.scl-poste__opt span { display: block; text-align: center; padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); font-weight: 600; font-size: 14px; transition: all .2s ease; }
+.scl-poste__opt input:checked + span { border-color: #f28c28; background: rgba(242,140,40,.16); color: #ffd6ad; box-shadow: 0 0 14px -4px #f28c28; }
+.scl-poste__opt input:nth-of-type(1):checked + span { }
+.scl-poste__opt:nth-of-type(2) input:checked + span { border-color: #818cf8; background: rgba(99,102,241,.18); color: #c7d2fe; box-shadow: 0 0 14px -4px #818cf8; }
+.scl-poste__opt input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }

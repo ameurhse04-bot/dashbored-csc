@@ -19,6 +19,11 @@ const ICONS = {
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.3 11.8 6.7l4.3 4.3H4v2h12.1l-4.3 4.3 1.4 1.4L20 12l-6.8-6.7Z"/></svg>',
 };
 
+function defaultPoste() {
+  const h = new Date().getHours();
+  return h >= 7 && h < 19 ? 'Poste Jour' : 'Poste Nuit';
+}
+
 function builtInForm(L, opts) {
   const n = opts.fieldNames;
   return `
@@ -36,6 +41,11 @@ function builtInForm(L, opts) {
         <button type="button" class="scl-field__toggle" aria-label="${esc(L.showPassword)}" aria-pressed="false">${ICONS.eye}</button>
         <span class="scl-field__line"></span>
       </label>
+      <fieldset class="scl-poste">
+        <legend class="scl-poste__legend">Poste de travail</legend>
+        <label class="scl-poste__opt"><input type="radio" name="poste" value="Poste Jour" ${defaultPoste()==='Poste Jour'?'checked':''} /><span>☀ Poste Jour</span></label>
+        <label class="scl-poste__opt"><input type="radio" name="poste" value="Poste Nuit" ${defaultPoste()==='Poste Nuit'?'checked':''} /><span>☾ Poste Nuit</span></label>
+      </fieldset>
       <div class="scl-form__row">
         <label class="scl-check">
           <input type="checkbox" name="${esc(n.remember)}" />
@@ -202,6 +212,7 @@ export function createUI(container, opts) {
         username: String(fd.get(n.username) ?? '').trim(),
         password: String(fd.get(n.password) ?? ''),
         remember: fd.get(n.remember) === 'on',
+        poste: fd.get('poste') === 'Poste Nuit' ? 'Poste Nuit' : 'Poste Jour',
       };
     },
     setStatus(type, message) {
