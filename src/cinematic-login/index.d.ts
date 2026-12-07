@@ -2,7 +2,7 @@ export interface CinematicCredentials {
   username: string;
   password: string;
   remember: boolean;
-  poste?: 'Poste Jour' | 'Poste Nuit';
+  poste: 'Poste Jour' | 'Poste Nuit';
 }
 
 export interface CinematicLoginResult {
