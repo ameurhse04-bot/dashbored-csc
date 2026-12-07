@@ -688,6 +688,15 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 .sb-al-deco{color:#fcd34d;border-color:rgba(252,211,77,.4);background:rgba(251,191,36,.08)}
 .sb-al-miss{color:#fca5a5;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.07);border-style:dashed}
 .sb-ok{font-size:12px;color:#6ee7b7;font-weight:600}
+/* Separate principal and reserve ramps, preserving the existing HMI palette. */
+.rp{display:grid;gap:8px;border-top:1px solid var(--mut);padding-top:10px;min-width:0}
+.rp-act{border-top-color:currentColor}
+.rp-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rp-n{font-size:12px;font-weight:600}
+.rp-b{font-size:10px;font-weight:700;color:inherit;border:1px solid currentColor;border-radius:4px;padding:2px 4px}
+.rp-c{margin-inline-start:auto;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.rp-c b{color:inherit;font-size:15px}
+.rp .sb-al{overflow-wrap:anywhere;max-width:100%}
 .sk-card{animation:skIn .3s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 60ms + 80ms);transition:transform .25s ease,box-shadow .3s ease,border-color .3s ease}
 .sk-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 16px rgba(34,211,238,.14)}
 @keyframes skIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -832,6 +841,70 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
   .dlg,.ev-dlg{max-height:92svh;overflow:auto}
   input,select,textarea{font-size:16px}
 }
+/* ===== Les Skids · interface épurée (skx) ===== */
+.skx-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.skx-sum>div{padding:14px 16px;border-radius:12px;background:#0d1424;border:1px solid #1c2842;animation:skxIn .5s cubic-bezier(.2,.8,.2,1) backwards}
+.skx-sum>div:nth-child(2){animation-delay:.06s}.skx-sum>div:nth-child(3){animation-delay:.12s}
+.skx-sl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.skx-sv{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:26px;font-weight:600;color:#e5edf7;font-variant-numeric:tabular-nums;line-height:1.1}
+.skx-sv small{font-size:14px;color:var(--mut);font-weight:500}
+.skx-sv em{margin-inline-start:auto;font-style:normal;font-size:12px;font-weight:600;color:#fcd34d}
+.skx-sv em.ok{color:#6ee7b7}
+.skx-sb{height:4px;border-radius:99px;background:#16203a;margin-top:10px;overflow:hidden}
+.skx-sb i{display:block;height:100%;border-radius:99px;background:#34d399;transform-origin:left;animation:skxGrow 1s cubic-bezier(.2,.8,.2,1) backwards}
+.skx-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.skx-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.skx-leg span{display:inline-flex;align-items:center;gap:7px}
+.skx-leg i{width:14px;height:6px;border-radius:3px;display:inline-block}
+.skx-exp{margin-inline-start:auto;background:transparent;border:1px solid #243452;color:#9fb3cf;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12.5px;transition:all .25s ease}
+.skx-exp:hover{color:#67e8f9;border-color:#155e75;background:rgba(34,211,238,.06)}
+.skx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;align-items:stretch}
+.skx-card{--st:#34d399;position:relative;display:flex;flex-direction:column;gap:16px;padding:18px 18px 16px 22px;border-radius:14px;background:#0d1424;border:1px solid #1c2842;overflow:hidden;animation:skxIn .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*60ms);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.skx-card::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--st);opacity:.8}
+.skx-card.is-warn{--st:#f59e0b}.skx-card.is-fail{--st:#ef4444}
+.skx-card:hover{transform:translateY(-2px);border-color:#2a3a5c;box-shadow:0 10px 26px -12px rgba(0,0,0,.6)}
+.skx-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.skx-hd h3{margin:0;font-size:15px;font-weight:600;color:#e5edf7;line-height:1.3}
+.skx-tag{display:block;margin-top:2px;font-size:11.5px;color:var(--mut)}
+.skx-st{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--st);white-space:nowrap;padding-top:2px}
+.skx-st i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:skxBreath 3.2s ease-in-out infinite}
+.skx-sys{display:grid;gap:8px}
+.skx-sh{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mut)}
+.skx-sh span{display:inline-flex;align-items:center;gap:8px}
+.skx-sh span::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--sc,#22d3ee)}
+.skx-sys.pd{--sc:#a78bfa}
+.skx-sh b{font-weight:600;color:#9fb3cf;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.skx-r{padding:10px 12px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:border-color .3s ease,background .3s ease}
+.skx-r.is-act{border-color:rgba(52,211,153,.22);background:rgba(52,211,153,.045)}
+.skx-rt{display:flex;align-items:center;gap:10px}
+.skx-rn{font-size:13px;font-weight:600;color:#cbd5e1}
+.skx-on{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#6ee7b7}
+.skx-on i{width:6px;height:6px;border-radius:50%;background:#34d399;animation:skxBreath 3s ease-in-out infinite}
+.skx-rc{margin-inline-start:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.skx-rc b{font-size:16px;font-weight:600;color:#e5edf7}
+.skx-seg{display:flex;gap:4px;margin-top:9px}
+.skx-seg i{flex:1 1 0;max-width:38px;height:8px;border-radius:3px;background:#34d399;transform-origin:left center;animation:skxSeg .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k,0)*35ms + var(--i0,0)*60ms)}
+.skx-seg i.deco{background:repeating-linear-gradient(45deg,#f59e0b 0 3px,#92600a 3px 6px)}
+.skx-seg i.miss{background:transparent;border:1px dashed #4b5b78}
+.skx-bar{display:flex;height:8px;border-radius:99px;background:#16203a;overflow:hidden;margin-top:9px}
+.skx-bar i{display:block;height:100%;transform-origin:left;animation:skxGrow .9s cubic-bezier(.2,.8,.2,1) backwards}
+.skx-bar i.ok{background:#34d399}.skx-bar i.deco{background:#f59e0b}
+.skx-iss{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}
+.skx-iss li{position:relative;padding-inline-start:14px;font-size:12px;line-height:1.45;color:#fca5a5}
+.skx-iss li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;width:6px;height:6px;border-radius:50%;background:currentColor}
+.skx-iss li.deco{color:#fcd34d}
+.skx-act{margin-top:auto;width:100%;background:transparent;border:1px solid #243452;color:#9fb3cf;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .25s ease}
+.skx-act:hover{color:#6ee7b7;border-color:#047857;background:rgba(16,185,129,.07)}
+.skx-act:active{transform:scale(.985)}
+@keyframes skxIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes skxSeg{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+@keyframes skxGrow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes skxBreath{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+#view.settled .skx-card,#view.settled .skx-sum>div,#view.settled .skx-seg i,#view.settled .skx-bar i,#view.settled .skx-sb i{animation:none!important}
+@media (max-width:900px){.skx-sum{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.skx-card,.skx-sum>div,.skx-seg i,.skx-bar i,.skx-sb i,.skx-st i,.skx-on i{animation:none!important}.skx-card{transition:none}}
+
+@media(max-width:600px){.skx-grid{grid-template-columns:minmax(0,1fr)}.skx-card{min-width:0}.skx-hd,.skx-rt{flex-wrap:wrap}.skx-rn{overflow-wrap:anywhere}.skx-st{white-space:normal}}
 </style>
 </head>
 <body>
@@ -3139,38 +3212,42 @@ $("rmModal").addEventListener("click",e=>{if(e.target.id==="rmModal")closeRemise
 const C=(k,label,cat,rampe,total,dispo,deco)=>({k,label,cat,rampe,total,dispo,deco:deco||0});
 const SKID_DEF=[
   {id:"ta",nom:"Skid Turbine A",tag:"Mixte CO2 + Poudre",mixed:true,actif:{co2:"Principal",poudre:"Réserve"},comps:[
-    C("ta.r0.p","Rampe 1 · bouteille pilote","co2",0,1,1),
-    C("ta.r0.e","Rampe 1 · bouteilles esclaves","co2",0,9,9),
-    C("ta.r1.p","Rampe 2 · bouteille pilote","co2",1,1,0),
-    C("ta.r1.e","Rampe 2 · bouteilles esclaves","co2",1,9,0),
-    C("ta.azP","Azote N2 · Principale","azote",null,1,0),
-    C("ta.azR","Azote N2 · Réserve","azote",null,1,1)]},
+    C("ta.r0.p","Rampe Principale · bouteille pilote","co2",0,1,1),
+    C("ta.r0.e","Rampe Principale · bouteilles esclaves","co2",0,9,9),
+    C("ta.r1.p","Rampe Réserve · bouteille pilote","co2",1,1,0),
+    C("ta.r1.e","Rampe Réserve · bouteilles esclaves","co2",1,9,0),
+    C("ta.azP","Rampe Principale · Azote N2","azote",0,1,0),
+    C("ta.azR","Rampe Réserve · Azote N2","azote",1,1,1)]},
   {id:"tb",nom:"Skid Turbine B",tag:"Mixte CO2 + Poudre",mixed:true,actif:{co2:"Réserve",poudre:"Réserve"},comps:[
-    C("tb.r0.p","Rampe 1 · bouteille pilote","co2",0,1,0),
-    C("tb.r0.e","Rampe 1 · bouteilles esclaves","co2",0,9,0,9),
-    C("tb.r1.p","Rampe 2 · bouteille pilote","co2",1,1,1),
-    C("tb.r1.e","Rampe 2 · bouteilles esclaves","co2",1,9,9),
-    C("tb.azP","Azote N2 · Principale","azote",null,1,0),
-    C("tb.azR","Azote N2 · Réserve","azote",null,1,1)]},
+    C("tb.r0.p","Rampe Principale · bouteille pilote","co2",0,1,0),
+    C("tb.r0.e","Rampe Principale · bouteilles esclaves","co2",0,9,0,9),
+    C("tb.r1.p","Rampe Réserve · bouteille pilote","co2",1,1,1),
+    C("tb.r1.e","Rampe Réserve · bouteilles esclaves","co2",1,9,9),
+    C("tb.azP","Rampe Principale · Azote N2","azote",0,1,0),
+    C("tb.azR","Rampe Réserve · Azote N2","azote",1,1,1)]},
   {id:"kA",nom:"Skid Motocompresseur Kobelco A",tag:"Poudre",actif:{poudre:"Réserve"},comps:[
-    C("kA.azP","Azote N2 · Principale","azote",null,1,0),
-    C("kA.azR","Azote N2 · Réserve","azote",null,1,1)]},
+    C("kA.azP","Rampe Principale · Azote N2","azote",0,1,0),
+    C("kA.azR","Rampe Réserve · Azote N2","azote",1,1,1)]},
   {id:"kB",nom:"Skid Motocompresseur Kobelco B",tag:"Poudre",actif:{poudre:"Réserve"},comps:[
-    C("kB.azP","Azote N2 · Principale","azote",null,1,0),
-    C("kB.azR","Azote N2 · Réserve","azote",null,1,1)]},
+    C("kB.azP","Rampe Principale · Azote N2","azote",0,1,0),
+    C("kB.azR","Rampe Réserve · Azote N2","azote",1,1,1)]},
   {id:"se",nom:"Skid Station Électrique",tag:"CO2",actif:{co2:"Principal"},comps:[
-    C("se.r0.p","Rampe 1 · bouteilles pilotes","co2",0,2,2),
-    C("se.r0.e","Rampe 1 · bouteilles esclaves","co2",0,40,40),
-    C("se.r1.p","Rampe 2 · bouteilles pilotes","co2",1,2,2),
-    C("se.r1.e","Rampe 2 · bouteilles esclaves","co2",1,40,38,1)]},
+    C("se.r0.p","Rampe Principale · bouteilles pilotes","co2",0,2,2),
+    C("se.r0.e","Rampe Principale · bouteilles esclaves","co2",0,40,40),
+    C("se.r1.p","Rampe Réserve · bouteilles pilotes","co2",1,2,2),
+    C("se.r1.e","Rampe Réserve · bouteilles esclaves","co2",1,40,38,1)]},
   {id:"sc",nom:"Skid Salle de Contrôle",tag:"CO2",actif:{co2:"Principal"},comps:[
-    C("sc.r0.p","Télécom · bouteille pilote","co2",0,1,1),
-    C("sc.r0.e","Télécom · bouteille esclave","co2",0,1,1),
-    C("sc.r1.p","Onduleur · bouteille pilote","co2",1,1,1),
-    C("sc.r1.e","Onduleur · bouteille esclave","co2",1,1,1)]},
+    C("sc.p.t.p","Rampe Principale · Télécom · bouteille pilote","co2",0,1,1),
+    C("sc.p.t.e","Rampe Principale · Télécom · bouteille esclave","co2",0,1,1),
+    C("sc.p.o.p","Rampe Principale · Onduleur · bouteille pilote","co2",0,1,1),
+    C("sc.p.o.e","Rampe Principale · Onduleur · bouteille esclave","co2",0,1,1),
+    C("sc.r.t.p","Rampe Réserve · Télécom · bouteille pilote","co2",1,1,1),
+    C("sc.r.t.e","Rampe Réserve · Télécom · bouteille esclave","co2",1,1,1),
+    C("sc.r.o.p","Rampe Réserve · Onduleur · bouteille pilote","co2",1,1,1),
+    C("sc.r.o.e","Rampe Réserve · Onduleur · bouteille esclave","co2",1,1,1)]},
   {id:"tr",nom:"Skid Transformateur",tag:"Poudre",actif:{poudre:"Réserve"},comps:[
-    C("tr.azP","Azote N2 · Principale","azote",null,1,0),
-    C("tr.azR","Azote N2 · Réserve","azote",null,1,1)]}
+    C("tr.azP","Rampe Principale · Azote N2","azote",0,1,0),
+    C("tr.azR","Rampe Réserve · Azote N2","azote",1,1,1)]}
 ];
 const skids=SKID_DEF.map(d=>({id:d.id,nom:d.nom,tag:d.tag,mixed:!!d.mixed,actif:d.actif||{},comps:d.comps.map(c=>({...c})),hs:false}));
 const skById=id=>skids.find(x=>x.id===id);
@@ -3288,15 +3365,26 @@ function unitsOf(comps){
   return u.sort((a,b)=>["ok","deco","miss"].indexOf(a)-["ok","deco","miss"].indexOf(b));
 }
 function shortName(c){return c.label.split(" · ").pop();}
-function alertsOf(comps){
-  const out=[];
+function alertsOf(comps,strip){
+  const out=[], groups=new Map();
+  const kindOf=(c,n)=>{const w=shortName(c).replace(/^bouteilles?\s+/i,"");return n===1?w.replace(/s$/,""):(/s$/.test(w)?w:w+"s");};
   comps.forEach(c=>{
-    if(c.deco)out.push({t:"deco",txt:`${shortName(c)} : ${c.deco} déconnectée(s)`});
-    const m=c.total-c.dispo-(c.deco||0);
-    if(m>0){
-      if(c.cat==="azote"){const side=c.label.split(" · ")[1];out.push({t:"miss",txt:`Manque ${m} Azote (${side.replace("Principale","Principal")})`});}
-      else out.push({t:"miss",txt:`${c.label.split(" · ")[0]} : ${m} manquante(s)`});
+    if(c.cat==="azote"){
+      const m=c.total-c.dispo-(c.deco||0);
+      if(m>0)out.push({t:"miss",txt:strip?`Manque ${m} Azote N2`:`Manque ${m} Azote N2 (${c.label.split(" · ")[0].replace("Rampe ","")})`});
+      return;
     }
+    const key=c.label.split(" · ").slice(0,-1).join(" · ");
+    if(!groups.has(key))groups.set(key,{miss:[],deco:[]});
+    const g=groups.get(key), m=c.total-c.dispo-(c.deco||0);
+    if(c.deco)g.deco.push(`${c.deco} ${kindOf(c,c.deco)}`);
+    if(m>0)g.miss.push({m,k:kindOf(c,m)});
+  });
+  groups.forEach((g,key0)=>{
+    const key=strip?key0.replace(/^Rampe (Principale|Réserve)( · )?/,""):key0, pre=key?key+" : ":"";
+    if(g.deco.length)out.push({t:"deco",txt:`${pre}${g.deco.join(" + ")} déconnectée(s)`});
+    if(g.miss.length){const tot=g.miss.reduce((a,x)=>a+x.m,0);
+      out.push({t:"miss",txt:`${pre}${tot} manquante(s) (${g.miss.map(x=>x.m+" "+x.k).join(" + ")})`});}
   });
   return out;
 }
@@ -3310,6 +3398,17 @@ function sysBlock(kind,comps,sk){
     : `<div class="sb-bar"><div class="sb-bar-fill" style="width:${(d/t*100).toFixed(1)}%"></div></div>`;
   const al=alertsOf(comps);
   const label=kind==="co2"?"CO2":"POUDRE";
+  const ramps=[0,1].map(r=>{
+    const cs=comps.filter(c=>c.rampe===r); if(!cs.length)return "";
+    const rd=cs.reduce((a,c)=>a+c.dispo,0), rt=cs.reduce((a,c)=>a+c.total,0);
+    const nm=r===0?"Rampe Principale":"Rampe Réserve", act=(r===0)===isP;
+    const ru=unitsOf(cs), ra=alertsOf(cs,true);
+    const vis=ru.length<=12?`<div class="sb-units">${ru.map(u=>btIcon(u)).join("")}</div>`
+      :`<div class="sb-bar"><div class="sb-bar-fill" style="width:${(rd/rt*100).toFixed(1)}%"></div></div>`;
+    return `<div class="rp ${act?"rp-act":""}"><div class="rp-h"><span class="rp-n">${nm}</span>${act?'<span class="rp-b">ACTIVE</span>':""}<span class="rp-c"><b>${rd}</b>/${rt}</span></div>
+      ${vis}
+      ${ra.length?`<div class="sb-alerts">${ra.map(a=>`<span class="sb-al sb-al-${a.t}">${esc(a.txt)}</span>`).join("")}</div>`:`<div class="sb-ok">Tout disponible</div>`}</div>`;
+  }).join("");
   const ico=kind==="co2"
     ? DT("ic-fix",`<rect x="7" y="5" width="4" height="15" rx="2" ${FL}/><rect x="13" y="5" width="4" height="15" rx="2" ${FL}/>`)
     : DT("ic-fix",`<circle cx="12" cy="12" r="8" ${FL}/><path d="M12 4v16M4 12h16"/>`);
@@ -3319,19 +3418,39 @@ function sysBlock(kind,comps,sk){
       <span class="sb-side ${isP?"side-p":"side-r"}"><i class="sb-dot"></i>${isP?"PRINCIPAL":"RÉSERVE"}</span>
       <span class="sb-count"><b>${d}</b>/${t}</span>
     </div>
-    ${visual}
-    ${al.length?`<div class="sb-alerts">${al.map(a=>`<span class="sb-al sb-al-${a.t}">${esc(a.txt)}</span>`).join("")}</div>`:`<div class="sb-ok">Tout disponible</div>`}
+    ${ramps}
   </div>`;
+}
+function skxRamps(cs,kind,sk,idx){
+  const isP=((sk.actif||{})[kind]||"Réserve")==="Principal";
+  return [0,1].map(r=>{
+    const rc=cs.filter(c=>c.rampe===r); if(!rc.length)return "";
+    const d=rc.reduce((a,c)=>a+c.dispo,0), t=rc.reduce((a,c)=>a+c.total,0), x=rc.reduce((a,c)=>a+(c.deco||0),0);
+    const u=unitsOf(rc), al=alertsOf(rc,true), act=(r===0)===isP;
+    const vis=u.length<=12
+      ? `<div class="skx-seg" style="--i0:${idx}">${u.map((q,k)=>`<i class="${q}" style="--k:${k}"></i>`).join("")}</div>`
+      : `<div class="skx-bar"><i class="ok" style="width:${(d/t*100).toFixed(2)}%"></i><i class="deco" style="width:${(x/t*100).toFixed(2)}%"></i></div>`;
+    return `<div class="skx-r ${act?"is-act":""}">
+      <div class="skx-rt"><span class="skx-rn">${r===0?"Rampe Principale":"Rampe Réserve"}</span>${act?'<span class="skx-on"><i></i>En service</span>':""}<span class="skx-rc"><b>${d}</b> / ${t}</span></div>
+      ${vis}
+      ${al.length?`<ul class="skx-iss">${al.map(a=>`<li class="${a.t}">${esc(a.txt)}</li>`).join("")}</ul>`:""}
+    </div>`;
+  }).join("");
 }
 function skidCardsHTML(){
   return skids.map((sk,idx)=>{
     const st=skStatus(sk), can=canEdit();
-    const co2=sk.comps.filter(c=>c.cat==="co2"), az=sk.comps.filter(c=>c.cat==="azote");
-    const blocks=(co2.length?sysBlock("co2",co2,sk):"")+(az.length?sysBlock("poudre",az,sk):"");
-    const btn=(can&&(sk.hs||st.cls!=="s-ok"))?`<button class="btn rm-card" onclick="openSkidRestore('${sk.id}')">Remettre en service / Compléter</button>`:"";
-    return `<article class="sk-card ${st.sk}" style="--i:${idx}">
-      <header class="sk-top"><div><div class="vcode">${esc(sk.tag)}</div><div class="vname">${esc(sk.nom)}</div></div><span class="st ${st.cls}">${st.txt}</span></header>
-      ${blocks}
+    const cls=st.cls==="s-ok"?"is-ok":st.cls==="s-fail"?"is-fail":"is-warn";
+    const txt=st.cls==="s-warn"?"Dégradé":st.txt;
+    const sys=(kind,cat,lbl,cl)=>{
+      const cs=sk.comps.filter(c=>c.cat===cat); if(!cs.length)return "";
+      const d=cs.reduce((a,c)=>a+c.dispo,0), t=cs.reduce((a,c)=>a+c.total,0);
+      return `<section class="skx-sys ${cl}"><div class="skx-sh"><span>${lbl}</span><b>${d} / ${t}</b></div>${skxRamps(cs,kind,sk,idx)}</section>`;
+    };
+    const btn=(can&&(sk.hs||st.cls!=="s-ok"))?`<button class="skx-act" onclick="openSkidRestore('${sk.id}')">Remettre en service / Compléter</button>`:"";
+    return `<article class="skx-card ${cls}" style="--i:${idx}">
+      <header class="skx-hd"><div><h3>${esc(sk.nom)}</h3><span class="skx-tag">${esc(sk.tag)}</span></div><span class="skx-st"><i></i>${txt}</span></header>
+      ${sys("co2","co2","CO2","co")}${sys("poudre","azote","Poudre · Azote N2","pd")}
       ${btn}
     </article>`;
   }).join("");
@@ -3348,31 +3467,21 @@ const SEC_ICON={
 };
 function skidsSectionHTML(){
   const c=skTotals("co2"), a=skTotals("azote");
-  const azMiss=a.t-a.d;
-  const pct=c.t?(c.d/c.t*100):0;
+  const azMiss=a.t-a.d, coMiss=c.t-c.d;
   let res=0, all=0;
   skids.forEach(sk=>{const cats=new Set(sk.comps.map(x=>x.cat==="co2"?"co2":"poudre"));cats.forEach(k=>{all++;if((sk.actif||{})[k]==="Réserve")res++;});});
-  const ico=(p)=>DT("ic-fix",p);
-  return `<section class="panel sec sh-skid">${secHead("skid","Les Skids","Bouteilles CO2 · Azote N2 · côté actif",SEC_ICON.skid(),'<span class="sh-chip">CO2</span><span class="sh-chip">Poudre</span><span class="sh-chip">Mixte</span>')}
-    <div class="ss-bar">
-      <div class="ss-kpi ss-co2">
-        <div class="ss-ico">${ico(`<rect x="7" y="5" width="4" height="15" rx="2" ${FL}/><rect x="13" y="5" width="4" height="15" rx="2" ${FL}/>`)}</div>
-        <div class="ss-body"><div class="ss-lbl">CO2 disponible</div><div class="ss-val"><b>${c.d}</b><span>/ ${c.t}</span></div>
-        <div class="ss-track"><div class="ss-fill" style="width:${pct.toFixed(1)}%"></div></div></div>
-      </div>
-      <div class="ss-kpi ss-az ${azMiss?"ss-warn":""}">
-        <div class="ss-ico">${ico(`<circle cx="12" cy="12" r="8" ${FL}/><path d="M12 4v16M4 12h16"/>`)}</div>
-        <div class="ss-body"><div class="ss-lbl">Azote N2 disponible</div><div class="ss-val"><b>${a.d}</b><span>/ ${a.t}</span></div>
-        ${azMiss?`<span class="ss-miss">${azMiss} manquante(s)</span>`:`<span class="ss-okc">Complet</span>`}</div>
-      </div>
-      <div class="ss-kpi ss-res">
-        <div class="ss-ico">${ico(`<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>`)}</div>
-        <div class="ss-body"><div class="ss-lbl">Systèmes sur Réserve</div><div class="ss-val"><b>${res}</b><span>/ ${all}</span></div>
-        <span class="ss-sub">Côté actif actuel</span></div>
-      </div>
+  const cell=(lbl,d,t,em,pct)=>`<div><div class="skx-sl">${lbl}</div><div class="skx-sv">${d}<small>/ ${t}</small>${em||""}</div>${pct==null?"":`<div class="skx-sb"><i style="width:${pct.toFixed(1)}%"></i></div>`}</div>`;
+  return `<section class="panel sec sh-skid">${secHead("skid","Les Skids","CO2 · Poudre · rampe principale / réserve",SEC_ICON.skid(),"")}
+    <div class="skx-sum">
+      ${cell("CO2 disponible",c.d,c.t,coMiss?`<em>${coMiss} manquante(s)</em>`:'<em class="ok">Complet</em>',c.t?c.d/c.t*100:0)}
+      ${cell("Azote N2 (Poudre)",a.d,a.t,azMiss?`<em>${azMiss} manquante(s)</em>`:'<em class="ok">Complet</em>',a.t?a.d/a.t*100:0)}
+      ${cell("Systèmes sur Réserve",res,all,"",null)}
     </div>
-    <div class="xl-bar"><button class="btn cy" type="button" onclick="exportSkids()">📊 Exporter l'état des skids (Excel)</button></div>
-    <div class="sk-grid">${skidCardsHTML()}</div></section>`;
+    <div class="skx-tools">
+      <div class="skx-leg"><span><i style="background:#34d399"></i>Disponible</span><span><i style="background:repeating-linear-gradient(45deg,#f59e0b 0 3px,#92600a 3px 6px)"></i>Déconnectée</span><span><i style="border:1px dashed #4b5b78"></i>Manquante</span></div>
+      <button type="button" class="skx-exp" onclick="exportSkids()">⬇ Exporter Excel</button>
+    </div>
+    <div class="skx-grid">${skidCardsHTML()}</div></section>`;
 }
 
 function travailItem(){
