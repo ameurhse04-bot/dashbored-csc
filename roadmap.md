@@ -1,5 +1,12 @@
 # SCADA website integration
 
+## Equipment history and HSE availability
+
+- [ ] Repair equipment history for pumps, mobile/fixed equipment and tanks.
+- [ ] Add individual mobile/fixed availability details and a selectable inclusive date range, with a rolling 365-day default.
+- [ ] Number and polish all operational module navigation entries.
+- [ ] Test calculations and verify signed-in desktop/mobile flows.
+
 - [ ] Fix the SCADA logout button and verify session removal and return to login.
 - [x] Build and verify the cinematic login overlay.
 - [ ] Import the uploaded SCADA platform without its duplicate login screen.

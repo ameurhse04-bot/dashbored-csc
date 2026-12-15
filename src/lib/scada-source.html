@@ -905,6 +905,24 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 @media (prefers-reduced-motion:reduce){.skx-card,.skx-sum>div,.skx-seg i,.skx-bar i,.skx-sb i,.skx-st i,.skx-on i{animation:none!important}.skx-card{transition:none}}
 
 @media(max-width:600px){.skx-grid{grid-template-columns:minmax(0,1fr)}.skx-card{min-width:0}.skx-hd,.skx-rt{flex-wrap:wrap}.skx-rn{overflow-wrap:anywhere}.skx-st{white-space:normal}}
+/* Operational navigation and availability controls use the SCADA palette. */
+.shell>aside .nav{padding:12px 10px;border-radius:6px;gap:10px;min-height:52px;border:1px solid transparent;margin-bottom:5px}
+.nav-num{flex:0 0 28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:11px;color:var(--mut);background:var(--panel)}
+.nav-label{flex:1;min-width:0;font-size:12px;font-weight:600;line-height:1.4}
+.nav-chevron{font-size:20px;color:var(--mut)}
+.nav[aria-current="page"] .nav-num{color:var(--cy);border-color:var(--cy)}
+.nav[aria-current="page"] .nav-chevron{color:var(--cy)}
+.kpi-dates{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 0;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.kpi-dates input{display:block;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px;color:var(--txt);color-scheme:dark;min-width:150px}
+.kpi-date-error{flex-basis:100%;color:var(--fail);font-size:12px}
+.kpi-date-error:empty{display:none}
+.gcard[role="button"]{cursor:pointer;border:1px solid var(--line)}
+.gcard[role="button"]:hover,.gcard[role="button"]:focus-visible{border-color:var(--cy);outline:2px solid var(--cy);outline-offset:2px}
+.availability-period{color:var(--cy);font-family:var(--mono);font-size:12px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.availability-note{color:var(--warn);font-size:12px;margin-top:8px}
+.availability-empty{color:var(--mut);padding:18px 0}
+#drawer .dbody{overflow-y:auto;min-height:0}
+@media(max-width:767px){.shell>aside .nav{flex:0 0 auto;width:auto;min-height:44px;padding:8px}.nav-label{font-size:11px;max-width:145px}.nav-num{flex-basis:24px;height:24px}.nav-chevron{display:none}.kpi-dates .tf{flex:1;min-width:0}.kpi-dates input{width:100%;min-width:0}.kpi-dates .code{flex-basis:100%}.pm-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -914,11 +932,11 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 <aside>
   <div class="brand"><div class="logo">◈</div><div><b>CSC RN HSE</b><small>Centre d'intervention · Rhourde Nouss</small></div></div>
   <div class="lbl">Modules opérationnels</div>
-  <button class="nav" data-view="reseau" aria-current="page">1 · Registre des événements</button>
-  <button class="nav" data-view="moyens">2 · État des moyens</button>
-  <button class="nav" data-view="kpi">3 · Indicateurs HSE</button>
-  <button class="nav" data-view="routines">Routines &amp; préventifs</button>
-  <button class="nav" data-view="journal">Journal de quart</button>
+  <button class="nav" data-view="reseau" aria-current="page"><span class="nav-num">01</span><span class="nav-label">Registre des événements</span><span class="nav-chevron" aria-hidden="true">›</span></button>
+  <button class="nav" data-view="moyens"><span class="nav-num">02</span><span class="nav-label">État des moyens</span><span class="nav-chevron" aria-hidden="true">›</span></button>
+  <button class="nav" data-view="kpi"><span class="nav-num">03</span><span class="nav-label">Indicateurs HSE</span><span class="nav-chevron" aria-hidden="true">›</span></button>
+  <button class="nav" data-view="routines"><span class="nav-num">04</span><span class="nav-label">Routines &amp; préventifs</span><span class="nav-chevron" aria-hidden="true">›</span></button>
+  <button class="nav" data-view="journal"><span class="nav-num">05</span><span class="nav-label">Journal de quart</span><span class="nav-chevron" aria-hidden="true">›</span></button>
   <div class="who">
     <strong id="whoName">—</strong><span id="whoRole"></span>
     <button class="btn" id="btnLogout" style="width:100%;margin-top:10px">Se déconnecter</button>
@@ -1139,6 +1157,13 @@ function setPompe(id,m){
 }
 function setNiveau(id){if(!canEdit())return;const b=bacs.find(x=>x.id===id);const v=parseFloat(prompt(`Niveau actuel de ${b.nom} (${b.unit}), capacité ${b.cap} ${b.unit} :`,b.val));if(isNaN(v)||v<0||v>b.cap)return;log("niveau",`${b.nom} : ${b.val} → ${v} ${b.unit}`,b.nom);b.val=v;render();}
 
+let histFiltre="tout";
+const HIST_FILTRES=[
+  ["tout","Tout",()=>true],
+  ["pannes","Pannes / Arrêts",j=>["panne","corrective","transfert","indisponible"].includes(j.kind)],
+  ["reparations","Réparations",j=>["reparation","activite","disponible","remise"].includes(j.kind)],
+  ["controles","Contrôles / Travaux",j=>["inspection","test","test_entretien","travail","routine","essai_pompe","essai_alerte"].includes(j.kind)]
+];
 function getItem(k){return k.kind==="eq"?equipements.find(x=>x.id===k.id):k.kind==="pompe"?pompes.find(x=>x.id===k.id):bacs.find(x=>x.id===k.id);}
 function openItem(kind,id,ro=false){openKey={kind,id,ro};histFiltre="tout";renderDrawer();$("drawer").classList.add("open");$("scrim").classList.add("open");$("drawer").setAttribute("aria-hidden","false");$("dwClose").focus();}
 function closeItem(){openKey=null;$("drawer").classList.remove("open");$("scrim").classList.remove("open");$("drawer").setAttribute("aria-hidden","true");}
@@ -1175,7 +1200,7 @@ function renderDrawer(){
       <label>Description<textarea id="dwWork" placeholder="Décrire le travail ou le résultat de l'inspection"></textarea></label>
       <div class="row"><button class="btn cy" onclick="travailItem()">Ajouter un travail ou inspection</button></div></div>`:""}
     <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em">Historique</h2>
-    ${remiseFormHTML(openKey,it)}
+    ${openKey.ro?"":remiseFormHTML(openKey,it)}
     ${filtres}
     ${hist.length?feed(hist):'<p style="color:var(--mut)">Aucune action enregistrée.</p>'}`;
 }
@@ -2145,9 +2170,11 @@ function renderRemiseBox(ref,unavail){
 }
 function activerRemise(){remiseActive=true;qeUpdate();}
 function cancelRemise(){remiseActive=false;qeUpdate();}
-let kpiPeriod="annee", kpiCat="all", kpiHeures=0;
-const START_KINDS=["panne","corrective"];
-const END_KINDS=["reparation","activite"];
+let kpiPeriod="annee", kpiCat="all", kpiHeures=0, kpiDateStart="", kpiDateEnd="";
+const START_KINDS=["panne","corrective","indisponible"];
+const END_KINDS=["reparation","activite","disponible","remise"];
+const isDownEvent=j=>START_KINDS.includes(j.kind)||(j.kind==="etat"&&/→ (En maintenance|Défaut)/.test(j.texte||""));
+const isUpEvent=j=>END_KINDS.includes(j.kind)||(j.kind==="etat"&&/→ Prêt/.test(j.texte||""));
 const ACTION_KINDS=["transfert","corrective","activite","reparation","inspection","test","test_entretien","remise","vidange","inventaire","essai_pompe","essai_alerte","cmt","remplissage","routine","travail"];
 const MOIS=["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Aoû","Sep","Oct","Nov","Déc"];
 function kpiItemsAll(){
@@ -2155,20 +2182,50 @@ function kpiItemsAll(){
           ...equipements.map(e=>({key:e.nom,cat:e.cat==="mobile"?"mob":"fix",id:e.id,isPump:false}))];
 }
 function kpiScope(){const a=kpiItemsAll();return kpiCat==="all"?a:a.filter(x=>x.cat===kpiCat);}
-function kpiRange(){
-  const now=new Date();
-  const st=kpiPeriod==="mois"?new Date(now.getFullYear(),now.getMonth(),1)
-    :kpiPeriod==="trim"?new Date(now.getFullYear(),Math.floor(now.getMonth()/3)*3,1)
-    :new Date(2026,0,1);
-  return {start:st.getTime(),end:now.getTime()};
+const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function customKpiRange(from,to,now=Date.now()){
+  const parse=v=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+    const [y,m,d]=v.split("-").map(Number), date=new Date(y,m-1,d);
+    return localDate(date)===v?date:null;
+  };
+  const start=parse(from), last=parse(to);
+  if(!start||!last||start>last||last.getTime()>now)return null;
+  const end=new Date(last);end.setDate(end.getDate()+1);
+  return {start:start.getTime(),end:Math.min(end.getTime(),now)};
+}
+function kpiRange(nowMs=Date.now()){
+  const now=new Date(nowMs);
+  if(kpiPeriod==="custom"){
+    const range=customKpiRange(kpiDateStart,kpiDateEnd,nowMs);
+    if(range)return range;
+  }
+  const st=kpiPeriod==="mois"?new Date(now.getFullYear(),now.getMonth(),1).getTime()
+    :kpiPeriod==="trim"?new Date(now.getFullYear(),Math.floor(now.getMonth()/3)*3,1).getTime()
+    :nowMs-365*86400000;
+  return {start:st,end:nowMs};
+}
+function kpiRangeLabel(){
+  const R=kpiRange(), fmt=t=>new Date(t).toLocaleDateString("fr-FR");
+  return `${fmt(R.start)} → ${fmt(R.end-1)}`;
+}
+function applyKpiDates(){
+  const from=$("kpiFrom").value,to=$("kpiTo").value;
+  if(!customKpiRange(from,to)){
+    $("kpiDateError").textContent="Choisissez une période valide : début ≤ fin, sans date future.";
+    return;
+  }
+  kpiDateStart=from;kpiDateEnd=to;kpiPeriod="custom";
+  // Do not restore stale date fields when switching the selected period.
+  $("kpiFrom").blur();$("kpiTo").blur();render();
 }
 const kOverlap=(a,b,R)=>Math.max(0,Math.min(b,R.end)-Math.max(a,R.start));
 function kpiItem(x,R){
   const evs=journal.filter(j=>j.extra===x.key&&j.ts).sort((a,b)=>a.ts-b.ts);
   let open=null,down=0,fails=0;
   for(const j of evs){
-    if(START_KINDS.includes(j.kind)&&open===null){open=j.ts;if(j.ts>=R.start&&j.ts<=R.end)fails++;}
-    else if(END_KINDS.includes(j.kind)&&open!==null){down+=kOverlap(open,j.ts,R);open=null;}
+    if(isDownEvent(j)&&open===null){open=j.ts;if(j.ts>=R.start&&j.ts<R.end)fails++;}
+    else if(isUpEvent(j)&&open!==null){down+=kOverlap(open,j.ts,R);open=null;}
   }
   if(open!==null)down+=kOverlap(open,R.end,R);
   return {down,fails};
@@ -2182,8 +2239,8 @@ function computeKpi(){
   const dispo=sc.t?(1-sc.d/sc.t)*100:null;
   const mtbf=sc.f?(sc.t-sc.d)/sc.f:null;
   const names=new Set(scope.map(x=>x.key));
-  const inR=j=>j.ts>=R.start&&j.ts<=R.end&&names.has(j.extra);
-  const acc=journal.filter(j=>j.kind==="accident"&&j.ts>=R.start&&j.ts<=R.end&&(names.has(j.extra)||j.extra==="Site"));
+  const inR=j=>j.ts>=R.start&&j.ts<R.end&&names.has(j.extra);
+  const acc=journal.filter(j=>j.kind==="accident"&&j.ts>=R.start&&j.ts<R.end&&(names.has(j.extra)||j.extra==="Site"));
   const arrets=acc.filter(j=>j.arret==="oui").length, jours=acc.reduce((a,j)=>a+(j.jours||0),0);
   const tf=kpiHeures>0?arrets*1e6/kpiHeures:null, tg=kpiHeures>0?jours*1000/kpiHeures:null;
   const alerts=journal.filter(j=>["panne","incident","accident"].includes(j.kind)&&inR(j));
@@ -2211,7 +2268,7 @@ function computeKpi(){
   const pan=Array(12).fill(0), itv=Array(12).fill(0);
   journal.forEach(j=>{
     if(!names.has(j.extra)||!j.ts)return;
-    const d=new Date(j.ts);if(d.getFullYear()!==2026)return;
+    const d=new Date(j.ts);if(j.ts<R.start||j.ts>=R.end)return;
     const m=d.getMonth();
     if(["panne","incident","accident"].includes(j.kind))pan[m]++;
     else if(ACTION_KINDS.includes(j.kind))itv[m]++;
@@ -2219,7 +2276,12 @@ function computeKpi(){
   return {dispo,cats,indispo:dispo==null?null:100-dispo,mtbf,fails:sc.f,tf,tg,arrets,jours,react,reactN:delays.length,closure,closureN:sig.length,conf,pan,itv,n:scope.length};
 }
 function setKpi(t,v){
-  if(t==="period")kpiPeriod=v; else if(t==="cat")kpiCat=v; else kpiHeures=Math.max(0,parseFloat(v)||0);
+  if(t==="period"){
+    if(v==="custom"&&!customKpiRange(kpiDateStart,kpiDateEnd)){
+      const R=kpiRange();kpiDateStart=localDate(new Date(R.start));kpiDateEnd=localDate(new Date(R.end-1));
+    }
+    kpiPeriod=v;
+  } else if(t==="cat")kpiCat=v; else kpiHeures=Math.max(0,parseFloat(v)||0);
   render();
 }
 const pct=v=>v==null?"—":v.toFixed(1)+" %";
@@ -2255,25 +2317,32 @@ function barsSVG(pan,itv){
     g+=`<rect x="${(x+bw*.54).toFixed(1)}" y="${(H-30-hi).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${hi.toFixed(1)}" rx="3" class="bar-i"><title>${MOIS[m]} · interventions ${itv[m]}</title></rect>`;
     g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-10}" text-anchor="middle" class="ax">${MOIS[m]}</text>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Pannes et interventions par mois 2026">
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Pannes et interventions par mois sur la période sélectionnée">
     <line x1="${pad}" y1="${H-30}" x2="${W-pad}" y2="${H-30}" class="axis"/>${g}</svg>`;
 }
 function kpiHTML(){
   kI=0;
   const K=computeKpi();
   const seg=(arr,cur,t)=>`<div class="seg">${arr.map(([v,l])=>`<button aria-pressed="${cur===v}" onclick="setKpi('${t}','${v}')">${l}</button>`).join("")}</div>`;
-  const pLab={mois:"mois en cours",trim:"trimestre en cours",annee:"année 2026"}[kpiPeriod];
+  const pLab=kpiRangeLabel(), R=kpiRange();
   const nowDown=kpiItemsAll().filter(downNow).length;
-  const pumpAct='onclick="openPumpsModal()" role="button" tabindex="0" title="Ouvrir le détail des pompes"';
+  const detailAct=cat=>`onclick="openAvailabilityModal('${cat}')" role="button" tabindex="0" title="Ouvrir le détail par équipement" aria-label="Disponibilité · ${cat==="pompes"?"Pompes":cat==="mob"?"Moyens mobiles":"Moyens fixes"}"`;
+  const pumpAct=detailAct("pompes");
   return `<h1>Indicateurs HSE &amp; KPIs</h1>
    <div class="sub">Calculés en temps réel à partir du registre des événements · ${pLab} · ${K.n} équipement(s)</div>
    <div class="kpi-bar">
-     ${seg([["mois","Mois"],["trim","Trimestre"],["annee","Année 2026"]],kpiPeriod,"period")}
+     ${seg([["mois","Mois"],["trim","Trimestre"],["annee","365 jours"],["custom","Personnalisée"]],kpiPeriod,"period")}
      ${seg([["all","Toutes"],["pompes","Pompes"],["mob","Mobiles"],["fix","Fixes"]],kpiCat,"cat")}
      <label class="tf kh">Heures travaillées (période)<input type="number" min="0" value="${kpiHeures}" onchange="setKpi('heures',this.value)"></label>
    </div>
+   <form class="kpi-dates" onsubmit="event.preventDefault();applyKpiDates()">
+     <label class="tf">Du<input id="kpiFrom" type="date" required max="${localDate(new Date())}" value="${kpiDateStart||localDate(new Date(R.start))}"></label>
+     <label class="tf">Au (inclus)<input id="kpiTo" type="date" required max="${localDate(new Date())}" value="${kpiDateEnd||localDate(new Date(R.end-1))}"></label>
+     <button class="btn cy" type="submit">Calculer</button><span class="code">${((R.end-R.start)/86400000).toFixed(1)} jours · ${pLab}</span>
+     <span id="kpiDateError" class="kpi-date-error" role="alert"></span>
+   </form>
    <section class="panel"><h2>A · Disponibilité et fiabilité</h2>
-     <div class="gauges">${gaugeHTML(K.dispo,"Disponibilité globale","",KPI_ICON.shield)}${gaugeHTML(K.cats.pompes,"Pompes","Cliquer pour le détail",KPI_ICON.turbine,pumpAct)}${gaugeHTML(K.cats.mob,"Moyens mobiles","",KPI_ICON.fleet)}${gaugeHTML(K.cats.fix,"Moyens fixes","",KPI_ICON.fire)}</div>
+     <div class="gauges">${gaugeHTML(K.dispo,"Disponibilité globale","",KPI_ICON.shield)}${gaugeHTML(K.cats.pompes,"Pompes","Cliquer pour le détail",KPI_ICON.turbine,pumpAct)}${gaugeHTML(K.cats.mob,"Moyens mobiles","Détail par équipement",KPI_ICON.fleet,detailAct("mob"))}${gaugeHTML(K.cats.fix,"Moyens fixes","Détail par équipement",KPI_ICON.fire,detailAct("fix"))}</div>
      <div class="kcards">
        ${kcard("Taux d'indisponibilité",pct(K.indispo),"Cumul des temps de panne et d'arrêt sur la période",KPI_ICON.alert)}
        ${kcard("MTBF · temps moyen entre pannes",K.mtbf==null?"—":num(K.mtbf)+" h",K.fails?K.fails+" panne(s) sur la période":"Aucune panne sur la période",KPI_ICON.clock)}
@@ -2306,7 +2375,16 @@ function pumpGaugeSVG(v,bad){
   const col=bad?"#ef4444":p>=95?"#10b981":p>=80?"#f59e0b":"#ef4444";
   return `<div class="g-wrap pm-g"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="44" class="g-bg"/><circle cx="55" cy="55" r="44" class="g-fg pm-fg" data-t="${p.toFixed(2)}" data-c="${C.toFixed(2)}" style="stroke:${col};stroke-dasharray:0 ${C.toFixed(2)}"/></svg><div class="g-val" style="color:${col}">${v.toFixed(2)}<small>%</small></div></div>`;
 }
+let availabilityCat="pompes";
+function openAvailabilityModal(cat){
+  if(!["pompes","mob","fix"].includes(cat))return;
+  availabilityCat=cat;
+  $("pmT").textContent=(cat==="pompes"?"Pompes incendie":cat==="mob"?"Moyens mobiles":"Moyens fixes")+" · disponibilité";
+  renderPumpsBody();
+  $("pm").classList.add("open");$("pm").setAttribute("aria-hidden","false");$("pmX").focus();
+}
 function openPumpsModal(){
+  availabilityCat="pompes";$("pmT").textContent="Pompes incendie · disponibilité";
   renderPumpsBody();
   $("pm").classList.add("open");$("pm").setAttribute("aria-hidden","false");
   $("pmX").focus();
@@ -2324,8 +2402,8 @@ function downIvs(key){
   const evs=journal.filter(j=>j.extra===key&&j.ts).sort((a,b)=>a.ts-b.ts);
   let open=null;const ivs=[];
   for(const j of evs){
-    if(START_KINDS.includes(j.kind)&&open===null)open=j.ts;
-    else if(END_KINDS.includes(j.kind)&&open!==null){ivs.push([open,j.ts]);open=null;}
+    if(isDownEvent(j)&&open===null)open=j.ts;
+    else if(isUpEvent(j)&&open!==null){ivs.push([open,j.ts]);open=null;}
   }
   if(open!==null)ivs.push([open,Date.now()]);
   return ivs;
@@ -2351,7 +2429,7 @@ function itemMetrics(x,R){
     const d=ovl(a,b,s,e);
     if(d>0){down+=d;pieces.push([Math.max(a,s),Math.min(b,e)]);}
   }));
-  const testMs=journal.filter(j=>j.kind==="test"&&j.extra===x.key&&j.ts>=R.start&&j.ts<=R.end).reduce((a,j)=>a+(j.dur||30)*60000,0);
+  const testMs=journal.filter(j=>j.kind==="test"&&j.extra===x.key&&j.ts>=R.start&&j.ts<R.end).reduce((a,j)=>a+(j.dur||30)*60000,0);
   const runOf=(x.isPump&&!JOCKEY_IDS.includes(x.id))?testMs:act-down;
   pieces.sort((p,q)=>p[0]-q[0]);
   return {act,down,run:runOf,testMs,rate:act?Math.max(0,(1-down/act)*100):null,veille:act===0,
@@ -2374,8 +2452,8 @@ function ledOf(p,m){
 function openSince(key){
   let open=null;
   journal.filter(j=>j.extra===key&&j.ts).sort((a,b)=>a.ts-b.ts).forEach(j=>{
-    if(START_KINDS.includes(j.kind)&&open===null)open=j.ts;
-    else if(END_KINDS.includes(j.kind)&&open!==null)open=null;
+    if(isDownEvent(j)&&open===null)open=j.ts;
+    else if(isUpEvent(j)&&open!==null)open=null;
   });
   return open;
 }
@@ -2420,9 +2498,32 @@ function pumpItemHTML(x,view,idx){
       <div class="pm-badge"><span class="st ${led.s}">${led.txt}</span></div>
       ${pumpGaugeSVG(rate,bad)}${detail}</div>`;
 }
+function renderEquipmentAvailability(R){
+  const items=kpiItemsAll().filter(x=>x.cat===availabilityCat);
+  $("pmBody").innerHTML=`<div class="availability-period">${kpiRangeLabel()} · ${items.length} équipements</div><div class="pm-grid">${items.map((x,i)=>{
+    const e=equipements.find(q=>q.id===x.id),m=itemMetrics(x,R);
+    if(!e)return "";
+    const ico=availabilityCat==="mob"?VEH_ICON[e.id]:(FIX_ICON2[e.id]||FIX_ICON);
+    const current=downNow(x);
+    return `<article class="pm-item" style="--i:${i}">
+      <div class="pm-row"><div class="vico">${ico||""}</div><div><div class="vcode">${esc(e.code)}</div><div class="vname">${esc(e.nom)}</div></div></div>
+      <div class="pm-badge">${fleetBadge(e)}</div>
+      ${m.rate==null?'<div class="availability-empty">Aucune durée mesurable</div>':pumpGaugeSVG(m.rate,false)}
+      <div class="pm-stats"><div>Durée de la période : <b>${fmtHD(m.act)}</b></div>
+      <div>Disponible : <b>${fmtHD(Math.max(0,m.act-m.down))}</b></div>
+      <div>Indisponible : <b>${fmtHD(m.down)}</b></div>
+      <div>${kpiItem(x,R).fails} panne(s) déclarée(s)</div>
+      ${current&&m.open==null?'<div class="availability-note">État actuel non prêt · début d’arrêt non enregistré ; durée historique inconnue.</div>':""}
+      ${m.open!=null?`<div class="availability-note">Arrêt en cours depuis ${fmtDT(m.open)}</div>`:""}</div>
+      <button class="btn vbtn" onclick="closePumpsModal();openItem('eq','${e.id}',true)">Voir historique</button>
+    </article>`;
+  }).join("")}</div>`;
+  requestAnimationFrame(()=>document.querySelectorAll("#pmBody .pm-fg").forEach(c=>{c.style.strokeDasharray=`${(c.dataset.t*c.dataset.c/100).toFixed(2)} ${c.dataset.c}`;}));
+}
 function setDispoView(v){dispoView=v;renderPumpsBody();}
 function renderPumpsBody(){
   const R=kpiRange();
+  if(availabilityCat!=="pompes"){renderEquipmentAvailability(R);return;}
   const items=pompes.map(p=>({p,m:itemMetrics({key:p.nom,cat:"pompes",id:p.id,isPump:true},R)}));
   const jk=items.filter(x=>JOCKEY_IDS.includes(x.p.id)), ct=items.filter(x=>!JOCKEY_IDS.includes(x.p.id));
   const sumRun=jk.reduce((a,x)=>a+x.m.run,0), sumAct=jk.reduce((a,x)=>a+x.m.act,0);
@@ -2431,7 +2532,7 @@ function renderPumpsBody(){
   let i=0;
   const grpCls=dispoView==="linear"?"pm-list":"pm-grid";
   const grp=list=>`<div class="${grpCls}">${list.map(x=>pumpItemHTML(x,dispoView,i++)).join("")}</div>`;
-  $("pmBody").innerHTML=`${seg}
+  $("pmBody").innerHTML=`<div class="availability-period">${kpiRangeLabel()}</div>${seg}
     <div class="pm-sec"><div class="pm-sec-h"><span class="pm-dot"></span>Jockey A &amp; Jockey B · rotation hebdomadaire (semaine par semaine)</div>
       ${grp(jk)}
       <div class="pm-comb" style="--i:${i++}">Taux du couple : <b>${couple==null?"—":couple.toFixed(1)+" %"}</b> <span>· la veille standby n'est pas pénalisée ; seul le temps de service compte</span></div></div>
