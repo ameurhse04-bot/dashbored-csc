@@ -6,7 +6,7 @@ type Range = { start: number; end: number };
 type Event = { extra: string; ts: number; kind: string; texte?: string };
 type Item = { key: string; id: string; isPump: boolean };
 type Metrics = { act: number; down: number; rate: number | null };
-const calculations = source.slice(source.indexOf('let kpiPeriod="annee"'), source.indexOf("function computeKpi()"));
+const calculations = source.slice(source.indexOf('let kpiPeriod="annee"'), source.indexOf("function computeKpi("));
 const metrics = source.slice(source.indexOf('const JOCKEY_IDS='), source.indexOf("function cycleOf(p)"));
 const openSince = source.slice(source.indexOf("function openSince(key)"), source.indexOf("function downNow(x)"));
 const day = 86400000;

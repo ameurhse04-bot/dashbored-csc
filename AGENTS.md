@@ -13,3 +13,5 @@
 - SCADA session cookie uses SameSite=None + Secure + Partitioned: the Lovable preview runs the app in a cross-site iframe, where a Lax cookie is dropped and login loops back to `/`.
 - SCADA srcdoc messages must target the same-origin parent's location.origin, not the iframe's location.origin, which is "null"; after server logout, replace the document to discard protected route data.
 - SCADA availability summaries and equipment detail dialogs share kpiRange and itemMetrics; one period and interval calculation prevents inconsistent rates between views.
+- HSE trend buckets use the same range-aware KPI engine as summary cards and never join missing values; select one unit per curve to avoid misleading scales.
+- Skid entry actions preview inventory changes, validate integer quantities against installed capacity, and log only on confirmation; Autre activité never changes cylinder counts.

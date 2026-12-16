@@ -22,3 +22,8 @@
 - [x] Verify inventory tests and signed-in desktop/mobile display.
 
 - [x] Use the exact Skids interface from uploaded SCADA 5, not the screenshot HMI.
+
+## Current request: HSE curves and skid entry
+- [ ] Replace the last HSE chart with a selectable, unit-aware indicator trend.
+- [ ] Show both skid ramps and current inventory with add/remove cylinder actions; retain Autre activité.
+- [ ] Test calculations, cylinder validation and desktop/mobile interactions.

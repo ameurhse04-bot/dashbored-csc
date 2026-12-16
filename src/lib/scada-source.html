@@ -923,6 +923,12 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 .availability-empty{color:var(--mut);padding:18px 0}
 #drawer .dbody{overflow-y:auto;min-height:0}
 @media(max-width:767px){.shell>aside .nav{flex:0 0 auto;width:auto;min-height:44px;padding:8px}.nav-label{font-size:11px;max-width:145px}.nav-num{flex-basis:24px;height:24px}.nav-chevron{display:none}.kpi-dates .tf{flex:1;min-width:0}.kpi-dates input{width:100%;min-width:0}.kpi-dates .code{flex-basis:100%}.pm-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* HSE trends and skid entry share semantic colors within the isolated document. */
+:root{--trend-accent:oklch(.78 .13 200);--trend-grid:oklch(.42 .025 250 / .5);--entry-surface:oklch(.22 .028 250);--entry-border:oklch(.46 .035 250 / .6)}
+.trend-head{display:flex;justify-content:space-between;gap:20px;align-items:center}.trend-head h2{margin-bottom:6px}.trend-head select{max-width:100%}.trend-grid{stroke:var(--trend-grid);stroke-dasharray:4 6}.trend-line{fill:none;stroke:var(--trend-accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.trend-point{fill:var(--trend-accent);stroke:var(--entry-surface);stroke-width:2}.trend-point:focus{r:7;outline:none}.trend-chart{min-height:180px}.hse-trend details{margin:12px 0}.hse-trend summary{cursor:pointer}.entry-skid{margin:12px 0}.entry-skid .step-h small{display:block;font-size:12px;margin-top:6px}.entry-ramps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.entry-ramp{background:var(--entry-surface);border:1px solid var(--entry-border);border-radius:12px;padding:14px}.entry-ramp h3{margin:0 0 12px;font-size:15px}.entry-cylinder{display:grid;gap:10px;border-top:1px solid var(--entry-border);padding:12px 0}.entry-cylinder small{display:block;margin-top:5px}.entry-actions{display:flex;flex-wrap:wrap;gap:8px}.entry-actions .btn{font-size:12px;min-height:36px}.entry-actions .btn:disabled{opacity:.4;cursor:not-allowed}.qe-dyn:has(.entry-skid){grid-column:1/-1}
+@media(max-width:640px){.trend-head{display:grid;grid-template-columns:minmax(0,1fr)}.entry-ramps{grid-template-columns:minmax(0,1fr)}.trend-chart .ax{font-size:14px}.hse-trend{min-width:0}}
+
 </style>
 </head>
 <body>
@@ -2230,8 +2236,8 @@ function kpiItem(x,R){
   if(open!==null)down+=kOverlap(open,R.end,R);
   return {down,fails};
 }
-function computeKpi(){
-  const R=kpiRange(), hrs=(R.end-R.start)/3600000;
+function computeKpi(R=kpiRange(),workedHours=kpiHeures){
+  const hrs=(R.end-R.start)/3600000;
   const agg=items=>{let t=0,d=0,f=0;items.forEach(x=>{const m=itemMetrics(x,R);t+=m.act/3600000;d+=m.down/3600000;f+=kpiItem(x,R).fails;});return {t,d,f};};
   const scope=kpiScope(), all=kpiItemsAll();
   const sc=agg(scope), cats={};
@@ -2240,30 +2246,28 @@ function computeKpi(){
   const mtbf=sc.f?(sc.t-sc.d)/sc.f:null;
   const names=new Set(scope.map(x=>x.key));
   const inR=j=>j.ts>=R.start&&j.ts<R.end&&names.has(j.extra);
-  const acc=journal.filter(j=>j.kind==="accident"&&j.ts>=R.start&&j.ts<R.end&&(names.has(j.extra)||j.extra==="Site"));
+  const acc=journal.filter(j=>["accident","accident_travail"].includes(j.kind)&&j.ts>=R.start&&j.ts<R.end&&(names.has(j.extra)||j.extra==="Site"));
   const arrets=acc.filter(j=>j.arret==="oui").length, jours=acc.reduce((a,j)=>a+(j.jours||0),0);
-  const tf=kpiHeures>0?arrets*1e6/kpiHeures:null, tg=kpiHeures>0?jours*1000/kpiHeures:null;
+  const tf=workedHours>0?arrets*1e6/workedHours:null, tg=workedHours>0?jours*1000/workedHours:null;
   const alerts=journal.filter(j=>["panne","incident","accident"].includes(j.kind)&&inR(j));
   const delays=[];
-  alerts.forEach(a=>{const nx=journal.find(k=>k.extra===a.extra&&k.ts>a.ts&&ACTION_KINDS.includes(k.kind));if(nx)delays.push((nx.ts-a.ts)/60000);});
+  alerts.forEach(a=>{const nx=journal.find(k=>k.extra===a.extra&&k.ts>a.ts&&ACTION_KINDS.includes(k.kind));if(nx&&nx.ts<R.end)delays.push((nx.ts-a.ts)/60000);});
   const react=delays.length?delays.reduce((a,b)=>a+b,0)/delays.length:null;
   const sig=journal.filter(j=>["panne","anomalie"].includes(j.kind)&&inR(j));
-  const resolved=sig.filter(a=>journal.some(k=>k.extra===a.extra&&k.ts>a.ts&&END_KINDS.includes(k.kind)));
+  const resolved=sig.filter(a=>journal.some(k=>k.extra===a.extra&&k.ts>a.ts&&k.ts<R.end&&END_KINDS.includes(k.kind)));
   const closure=sig.length?resolved.length/sig.length*100:null;
-  const yS=new Date(2026,0,1).getTime(), now=new Date();
-  const qNow=Math.floor(now.getMonth()/3)+1, hNow=now.getMonth()<6?1:2;
-  const wNow=Math.max(1,Math.floor((now.getTime()-yS)/604800000)+1);
   const checks=[];
+  const scheduled=(x,kind,slot)=>{
+    const expected=new Set(),done=new Set();
+    for(let t=R.start;t<R.end;){const d=new Date(t);expected.add(slot(d));d.setDate(d.getDate()+1);t=d.getTime();}
+    journal.filter(j=>j.extra===x.key&&j.kind===kind&&j.ts>=R.start&&j.ts<R.end).forEach(j=>done.add(slot(new Date(j.ts))));
+    if(expected.size)checks.push([...expected].filter(k=>done.has(k)).length/expected.size);
+  };
   scope.filter(x=>x.cat==="fix").forEach(x=>{
-    const q=new Set(journal.filter(j=>j.extra===x.key&&j.kind==="inspection"&&j.ts>=yS).map(j=>Math.floor(new Date(j.ts).getMonth()/3)+1));
-    checks.push(Math.min(1,q.size/qNow));
-    const h=new Set(journal.filter(j=>j.extra===x.key&&j.kind==="test_entretien"&&j.ts>=yS).map(j=>new Date(j.ts).getMonth()<6?1:2));
-    checks.push(Math.min(1,h.size/hNow));
+    scheduled(x,"inspection",d=>d.getFullYear()+"-Q"+Math.floor(d.getMonth()/3));
+    scheduled(x,"test_entretien",d=>d.getFullYear()+"-H"+Math.floor(d.getMonth()/6));
   });
-  scope.filter(x=>x.isPump&&TEST_IDS.includes(x.id)).forEach(x=>{
-    const w=new Set(journal.filter(j=>j.extra===x.key&&j.kind==="test"&&j.ts>=yS).map(j=>Math.floor((j.ts-yS)/604800000)));
-    checks.push(Math.min(1,w.size/wNow));
-  });
+  scope.filter(x=>x.isPump&&TEST_IDS.includes(x.id)).forEach(x=>scheduled(x,"test",d=>Math.floor((d.getTime()-WEEK0)/WK)));
   const conf=checks.length?checks.reduce((a,b)=>a+b,0)/checks.length*100:null;
   const pan=Array(12).fill(0), itv=Array(12).fill(0);
   journal.forEach(j=>{
@@ -2308,17 +2312,36 @@ function gaugeHTML(v,label,sub,ico,act){
     <div class="g-lab">${label}</div>${sub?`<div class="g-sub">${sub}</div>`:""}</div>`;
 }
 const kcard=(t,v,s,ico)=>`<div class="kcard" style="--i:${ix()}"><div class="kc-h">${ico?`<span class="kc-ico">${ico}</span>`:""}<span class="kc-t">${t}</span></div><div class="kc-v">${v}</div><div class="kc-s">${s}</div></div>`;
-function barsSVG(pan,itv){
-  const max=Math.max(1,...pan,...itv), W=660,H=210,pad=24,bw=(W-pad*2)/12;
-  let g="";
-  for(let m=0;m<12;m++){
-    const x=pad+m*bw, hp=pan[m]/max*(H-54), hi=itv[m]/max*(H-54);
-    g+=`<rect x="${(x+bw*.14).toFixed(1)}" y="${(H-30-hp).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${hp.toFixed(1)}" rx="3" class="bar-p"><title>${MOIS[m]} · pannes ${pan[m]}</title></rect>`;
-    g+=`<rect x="${(x+bw*.54).toFixed(1)}" y="${(H-30-hi).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${hi.toFixed(1)}" rx="3" class="bar-i"><title>${MOIS[m]} · interventions ${itv[m]}</title></rect>`;
-    g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-10}" text-anchor="middle" class="ax">${MOIS[m]}</text>`;
-  }
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Pannes et interventions par mois sur la période sélectionnée">
-    <line x1="${pad}" y1="${H-30}" x2="${W-pad}" y2="${H-30}" class="axis"/>${g}</svg>`;
+const TREND_METRICS={
+  dispo:["Disponibilité globale","%"],"cats.pompes":["Disponibilité · Pompes","%"],"cats.mob":["Disponibilité · Moyens mobiles","%"],"cats.fix":["Disponibilité · Moyens fixes","%"],
+  indispo:["Indisponibilité","%"],mtbf:["MTBF","h"],fails:["Pannes","nombre"],tf:["Taux de fréquence","/ 1 000 000 h"],tg:["Taux de gravité","/ 1 000 h"],arrets:["Accidents avec arrêt","nombre"],jours:["Jours perdus","jours"],closure:["Clôture des anomalies","%"],react:["Temps de réponse","min"],conf:["Conformité au planning","%"]
+};
+let kpiTrend="dispo";
+function trendBuckets(R){
+  const buckets=[];let start=R.start;
+  const daily=(R.end-R.start)<=31*86400000;
+  while(start<R.end){const d=new Date(start);if(daily)d.setDate(d.getDate()+1);else {d.setDate(1);d.setMonth(d.getMonth()+1);d.setHours(0,0,0,0);}
+    const end=Math.min(d.getTime(),R.end);buckets.push({start,end,label:new Date(start).toLocaleDateString("fr-FR",daily?{day:"2-digit",month:"2-digit"}:{month:"short",year:"2-digit"})});start=end;
+  }return buckets;
+}
+function trendData(R,key){
+  return trendBuckets(R).map(b=>{const hours=kpiHeures*(b.end-b.start)/(R.end-R.start),K=computeKpi(b,hours),v=key.startsWith("cats.")?K.cats[key.slice(5)]:K[key];return {...b,value:v};});
+}
+function setTrend(key){if(!TREND_METRICS[key])return;kpiTrend=key;render();}
+function trendHTML(){
+  const R=kpiRange(), data=trendData(R,kpiTrend),[label,unit]=TREND_METRICS[kpiTrend];
+  const W=960,H=300,L=64,T=24,B=246,RIGHT=928,vals=data.map(d=>d.value).filter(v=>v!=null);
+  const max=unit==="%"?100:Math.max(1,...vals)*1.15;
+  const xy=(d,i)=>[L+(i+.5)*(RIGHT-L)/data.length,B-(d.value||0)/max*(B-T)];
+  let path="",open=false;
+  data.forEach((d,i)=>{if(d.value==null){open=false;return;}const [x,y]=xy(d,i);path+=(open?" L":" M")+x.toFixed(2)+","+y.toFixed(2);open=true;});
+  const grid=Array.from({length:5},(_,i)=>{const v=max*i/4,y=B-i*(B-T)/4;return `<line x1="${L}" x2="${RIGHT}" y1="${y}" y2="${y}" class="trend-grid"/><text x="${L-12}" y="${y+4}" text-anchor="end" class="ax">${num(v,unit==="%"?0:1)}</text>`;}).join("");
+  const points=data.map((d,i)=>{const [x,y]=xy(d,i),title=`${d.label} · ${d.value==null?"Non calculable":num(d.value)+" "+unit}`;return `${d.value==null?"":`<circle cx="${x}" cy="${y}" r="4" class="trend-point" tabindex="0" aria-label="${esc(title)}"><title>${esc(title)}</title></circle>`}${i%Math.max(1,Math.ceil(data.length/10))===0?`<text x="${x}" y="276" text-anchor="middle" class="ax">${esc(d.label)}</text>`:""}`;}).join("");
+  return `<section class="panel hse-trend"><div class="trend-head"><div><h2>E · Évolution des indicateurs HSE</h2><div class="code">${kpiRangeLabel()} · ${kpiCat==="all"?"Tous les équipements":kpiCat} · ${esc(unit)}</div></div><label class="tf">Indicateur<select aria-label="Indicateur du graphique" onchange="setTrend(this.value)">${Object.entries(TREND_METRICS).map(([key,m])=>`<option value="${key}" ${key===kpiTrend?"selected":""}>${m[0]} (${m[1]})</option>`).join("")}</select></label></div>
+    <svg viewBox="0 0 ${W} ${H}" class="chart trend-chart" role="img" aria-label="Évolution HSE · ${esc(label)}"><defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--trend-accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--trend-accent)" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${path}" class="trend-line"/>${points}</svg>
+    ${vals.length?"":'<div class="ro">Non calculable sur cette période : renseignez les données nécessaires. Aucune valeur fictive.</div>'}
+    <details><summary>Données du graphique · ${esc(label)}</summary><div class="table-wrap"><table><thead><tr><th>Période</th><th>${esc(label)} (${esc(unit)})</th></tr></thead><tbody>${data.map(d=>`<tr><td>${esc(d.label)}</td><td>${d.value==null?"Non calculable":num(d.value)}</td></tr>`).join("")}</tbody></table></div></details>
+    <p class="code">Chaque point représente le résultat de son intervalle, pas une valeur cumulée. Les valeurs absentes ne sont pas reliées.${["tf","tg"].includes(kpiTrend)?" Les heures travaillées saisies sont réparties au prorata de la durée de chaque intervalle (estimation).":""}</p></section>`;
 }
 function kpiHTML(){
   kI=0;
@@ -2358,10 +2381,9 @@ function kpiHTML(){
    <section class="panel"><h2>C · Performance opérationnelle</h2>
      <div class="gauges">${gaugeHTML(K.closure,"Taux de clôture des anomalies",K.closureN+" anomalie(s) ou panne(s) signalée(s)",KPI_ICON.check)}</div>
      <div class="kcards">${kcard("Temps moyen de réponse",K.react==null?"—":num(K.react,0)+" min","Délai entre l'alerte et la première action · "+K.reactN+" alerte(s) suivie(s)",KPI_ICON.clock)}</div></section>
-   <section class="panel"><h2>D · Conformité au planning 2026</h2>
-     <div class="gauges">${gaugeHTML(K.conf,"Inspections, tests et tests hebdomadaires","Cumul année 2026 à ce jour",KPI_ICON.check)}</div>
-     ${barsSVG(K.pan,K.itv)}
-     <div class="legend"><span class="lg lg-p"></span>Pannes, incidents et accidents<span class="lg lg-i"></span>Interventions</div></section>`;
+   <section class="panel"><h2>D · Conformité au planning</h2>
+     <div class="gauges">${gaugeHTML(K.conf,"Inspections, tests et tests hebdomadaires","Inspections et tests sur la période sélectionnée",KPI_ICON.check)}</div>
+   </section>${trendHTML()}`;
 }
 function accidentDyn(){
   return `<div class="mob"><div class="mob-step"><div class="step-h"><b>Accident de travail</b> · impact</div>
@@ -3362,18 +3384,32 @@ function skTotals(cat){
   skids.forEach(sk=>sk.comps.forEach(c=>{if(c.cat===cat){t+=c.total;d+=c.dispo;}}));
   return {t,d};
 }
-const SKID_TYPES=[["sortie","Sortie / Manque de bouteilles"],["entree","Entrée / Mise en service de bouteilles"],["autre","Autre activité"]];
+const SKID_TYPES=[["sortie","Retirer des bouteilles"],["entree","Ajouter / Remettre des bouteilles"],["autre","Autre activité"]];
+function skidAction(comp,type){
+  $("qeType").value=type;qeUpdate();
+  const select=$("qeComp");if(select){select.value=comp;updateSkidProjection();}
+}
+function cylinderChange(c,type,q){
+  if(!Number.isInteger(q)||q<1||!["entree","sortie"].includes(type))return null;
+  const max=type==="entree"?c.total-c.dispo:c.dispo;
+  if(q>max)return null;
+  return {dispo:c.dispo+(type==="entree"?q:-q),deco:type==="entree"?Math.max(0,(c.deco||0)-q):(c.deco||0)};
+}
+function updateSkidProjection(){
+  const el=$("qeProjection"),select=$("qeComp");if(!el||!select)return;
+  const sk=skById($("qeRef").value.split(":")[1]),c=sk.comps.find(c=>c.k===select.value),type=$("qeType").value;
+  if(!c)return;const max=type==="entree"?c.total-c.dispo:c.dispo;$("qeQty").max=max;
+  const next=cylinderChange(c,type,Number($("qeQty").value));
+  el.textContent=next?`${c.label} : ${c.dispo}/${c.total} → ${next.dispo}/${c.total} disponibles après enregistrement.`:`Quantité invalide : nombre entier entre 1 et ${max}.`;
+}
 function skidDyn(id,type,sys){
-  const sk=skById(id);
-  if(type==="autre")return `<div class="ro">Activité libre : décrivez-la dans le champ Description ci-dessous.</div>`;
-  const entree=type==="entree", inSys=c=>!sys||sysOfComp(c)===sys, opts=[];
-  sk.comps.forEach(c=>{if(!inSys(c))return;const ok=entree?c.dispo<c.total:c.dispo>0;if(ok)opts.push(`<option value="${c.k}">${c.label} · ${c.dispo}/${c.total}</option>`);});
-  if(!opts.length)return `<div class="ro">${entree?"Aucun élément à remettre sur ce système.":"Aucun élément disponible à sortir sur ce système."}</div>`;
-  return `<div class="mob"><div class="mob-step"><div class="step-h"><b>Élément concerné</b> · skid${sys?` · ${sys==="co2"?"CO2":"Poudre"}`:""}</div>
-    <div class="opgrid2">
-      <label class="tf">Élément<select id="qeComp">${opts.join("")}</select></label>
-      <label class="tf">${entree?"Bouteilles entrées / remises en service":"Bouteilles sorties / manquantes"}<input id="qeQty" type="number" min="1" value="1"></label>
-    </div></div></div>`;
+  const sk=skById(id),comps=sk.comps.filter(c=>!sys||sysOfComp(c)===sys);
+  const ramps=[0,1].map(r=>`<section class="entry-ramp"><h3>${r===0?"Rampe Principale":"Rampe Réserve"}</h3>${comps.filter(c=>c.rampe===r).map(c=>`<div class="entry-cylinder"><div><b>${esc(c.label.replace(/^Rampe (Principale|Réserve) · /,""))}</b><small>${c.dispo} / ${c.total} disponibles · ${c.deco||0} déconnectée(s)</small></div><div class="entry-actions"><button type="button" class="btn" ${c.dispo===c.total?"disabled":""} onclick="skidAction('${c.k}','entree')" aria-label="Ajouter · ${esc(c.label)}">+ Ajouter</button><button type="button" class="btn" ${c.dispo===0?"disabled":""} onclick="skidAction('${c.k}','sortie')" aria-label="Retirer · ${esc(c.label)}">− Retirer</button></div></div>`).join("")}</section>`).join("");
+  const initial=`<div class="entry-skid"><div class="step-h"><b>État actuel · ${esc(sk.nom)}</b><small>Les boutons préparent une opération. Seul Enregistrer modifie l'état.</small></div><div class="entry-ramps">${ramps}</div></div>`;
+  if(type==="autre")return initial+`<div class="ro">Autre activité : inspection, remplacement de flexible ou autre travail. Décrivez-le ci-dessous ; l'inventaire reste inchangé.</div>`;
+  const entree=type==="entree",opts=comps.filter(c=>entree?c.dispo<c.total:c.dispo>0);
+  if(!opts.length)return initial+`<div class="ro">${entree?"Aucune bouteille à ajouter : inventaire complet.":"Aucune bouteille disponible à retirer."}</div>`;
+  return initial+`<div class="mob-step"><div class="opgrid2"><label class="tf">Élément<select id="qeComp" onchange="updateSkidProjection()">${opts.map(c=>`<option value="${c.k}">${esc(c.label)} · ${c.dispo}/${c.total}</option>`).join("")}</select></label><label class="tf">Quantité à ${entree?"ajouter":"retirer"}<input id="qeQty" type="number" min="1" step="1" max="${entree?opts[0].total-opts[0].dispo:opts[0].dispo}" value="1" oninput="updateSkidProjection()"></label></div><p id="qeProjection" class="code" role="status" aria-live="polite">Vérifiez l'élément et la quantité avant d'enregistrer.</p></div>`;
 }
 function submitSkid(id,type,desc){
   const sk=skById(id), sys=sk.mixed?qeSys:null;
@@ -3387,10 +3423,9 @@ function submitSkid(id,type,desc){
     {
       const c=sk.comps.find(x=>x.k===v);
       if(!c||(sys&&sysOfComp(c)!==sys)){alert("Élément hors du système sélectionné.");return;}
-      const q=parseInt($("qeQty").value,10)||0;
-      const max=entree?c.total-c.dispo:c.dispo;
-      if(q<1||q>max){alert(`Quantité invalide : maximum ${max}.`);return;}
-      if(entree)c.dispo+=q;else c.dispo-=q;
+      const q=Number($("qeQty").value),next=cylinderChange(c,type,q);
+      if(!next){alert("Quantité invalide : choisissez un nombre entier dans les limites de cet élément.");return;}
+      Object.assign(c,next);
       texte=`${c.label} · ${q} bouteille(s) ${entree?"entrée(s) / remise(s) en service":"sortie(s) / manquante(s)"} · ${desc}`;
     }
     kind=entree?"skid_entree":"skid_sortie";
@@ -3434,13 +3469,14 @@ function confirmSkid(){
   const sk=skById(skKey), d=$("skDesc").value.trim();
   if(!d){alert("Saisissez la description.");return;}
   const sys=sk.mixed?skSysModal:null;
-  const parts=[];
-  document.querySelectorAll("#skRows [data-skr]").forEach(inp=>{
-    const q=parseInt(inp.value,10)||0; if(q<=0)return;
-    const c=sk.comps.find(x=>x.k===inp.dataset.skr);
-    const add=Math.min(q,c.total-c.dispo);
-    c.dispo+=add; parts.push(`${c.label} +${add}`);
-  });
+  const parts=[],changes=[];
+  for(const inp of document.querySelectorAll("#skRows [data-skr]")){
+    const q=Number(inp.value);if(q===0)continue;
+    const c=sk.comps.find(x=>x.k===inp.dataset.skr),next=c&&cylinderChange(c,"entree",q);
+    if(!next){alert("Quantité invalide : aucun changement enregistré.");return;}
+    changes.push({c,next,q});
+  }
+  changes.forEach(({c,next,q})=>{Object.assign(c,next);parts.push(`${c.label} +${q}`);});
   const wasHs=sk.hs; sk.hs=false;
   const tag=sys?`[${sys==="co2"?"CO2":"Poudre"}] `:"";
   const txt=tag+(parts.length?parts.join(" · "):"aucun élément remis")+(wasHs?" · skid remis en service":"")+" · "+d;
