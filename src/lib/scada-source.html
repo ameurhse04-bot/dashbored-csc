@@ -874,8 +874,31 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 .skx-sh span::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--sc,#22d3ee)}
 .skx-sys.pd{--sc:#a78bfa}
 .skx-sh b{font-weight:600;color:#9fb3cf;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.skx-r{padding:10px 12px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:border-color .3s ease,background .3s ease}
+.skx-r{padding:10px 12px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid transparent;border-inline-start:3px solid #1e293b;transition:border-color .3s ease,background .3s ease;display:grid;gap:8px}
 .skx-r.is-act{border-color:rgba(52,211,153,.22);background:rgba(52,211,153,.045)}
+.skx-r.is-ok{border-inline-start-color:#34d399}
+.skx-r.is-low{border-inline-start-color:#f59e0b}
+.skx-r.is-zero{border-inline-start-color:#ef4444}
+.skx-cyl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:rgba(6,11,20,.6);border:1px solid #1e293b;border-inline-start:3px solid;font-size:12.5px}
+.skx-cyl.is-ok{border-inline-start-color:#34d399}
+.skx-cyl.is-low{border-inline-start-color:#f59e0b}
+.skx-cyl.is-zero{border-inline-start-color:#ef4444}
+.skx-cyl-n{font-weight:600;color:#cbd5e1;min-width:120px}
+.skx-cyl-v{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;color:var(--mut);font-variant-numeric:tabular-nums}
+.skx-cyl-v b{color:#e5edf7;font-size:14.5px}
+.skx-cyl.is-low .skx-cyl-v b:last-of-type{color:#fcd34d}
+.skx-cyl.is-zero .skx-cyl-v b:last-of-type{color:#fca5a5}
+.skx-cyl-sep{color:#334155}
+.skx-deco{font-style:normal;font-weight:600;font-size:11.5px;color:#fcd34d}
+.skx-ctl{display:flex;gap:6px;margin-inline-start:auto;align-items:center}
+.skx-b{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid #243452;background:rgba(255,255,255,.03);color:#9fb3cf;font:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer;transition:color .2s ease,border-color .2s ease,box-shadow .25s ease,transform .2s ease}
+.skx-b:not(:disabled):hover{color:#67e8f9;border-color:#22d3ee;box-shadow:0 0 12px -4px #22d3ee;transform:translateY(-1px)}
+.skx-b:not(:disabled):active{transform:scale(.95)}
+.skx-b:disabled{opacity:.3;cursor:not-allowed}
+.skx-b.skx-reco{font-size:11.5px;font-weight:600;color:#fcd34d;border-color:rgba(252,211,77,.45)}
+.skx-b.skx-reco:not(:disabled):hover{color:#fde68a;border-color:#f59e0b;box-shadow:0 0 12px -4px #f59e0b}
+.skx-bar i.fail{background:linear-gradient(90deg,#b91c1c,#f87171)}
+@media(max-width:640px){.skx-cyl{align-items:flex-start;flex-direction:column}.skx-ctl{margin-inline-start:0;width:100%;justify-content:flex-end}}
 .skx-rt{display:flex;align-items:center;gap:10px}
 .skx-rn{font-size:13px;font-weight:600;color:#cbd5e1}
 .skx-on{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#6ee7b7}
@@ -1071,13 +1094,14 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
   </div>
 </div>
 
-<div class="modal" id="skModal" role="dialog" aria-modal="true" aria-labelledby="skT">
+<div class="modal" id="skOutModal" role="dialog" aria-modal="true" aria-labelledby="skOutT">
   <div class="dlg ev-dlg sk-dlg">
-    <h2 id="skT"></h2>
-    <div class="code" id="skMeta"></div>
-    <div id="skRows" class="sk-rows"></div>
-    <label class="tf">Description <span class="req">*</span><textarea id="skDesc" rows="3" placeholder="Décrire les éléments remis ou la raison du complément"></textarea></label>
-    <div class="row"><button class="btn" id="skCancel">Annuler</button><button class="btn ev-save" id="skSave">Confirmer</button></div>
+    <h2 id="skOutT"></h2>
+    <div class="code">Motif du retrait · enregistré immédiatement après confirmation</div>
+    <label class="tf">Motif<select id="skOutMotif"></select></label>
+    <label class="tf">Précision (facultatif)<input id="skOutNote" placeholder="Ex : bouteille n° 3, vanne asservie"></label>
+    <div class="code" id="skOutErr" style="color:#fca5a5"></div>
+    <div class="row"><button class="btn" id="skOutCancel">Annuler</button><button class="btn ev-save" id="skOutSave">Confirmer le retrait</button></div>
   </div>
 </div>
 
@@ -1449,7 +1473,7 @@ function isUnavailable(ref){
   return !!e&&e.etat!=="Prêt";
 }
 function qeTypes(ref){
-  if(ref.split(":")[0]==="k")return SKID_TYPES;
+  if(ref.split(":")[0]==="k")return [["autre","Autre activité"]];
   return qeTypesBase(ref).concat([["autre","📝 Autre activité"]]);
 }
 function remiseDyn(){
@@ -1469,7 +1493,6 @@ function qeTypesBase(ref){
 }
 function qeUpdate(){
   const ref=$("qeRef").value, cur=$("qeType").value;
-  if(ref!==qeSysRef){qeSys="co2";qeSysRef=ref;}
   if(ref!==lastRefQ){remiseActive=false;lastRefQ=ref;}
   const unavail=isUnavailable(ref);
   if(!unavail)remiseActive=false;
@@ -1480,7 +1503,7 @@ function qeUpdate(){
   renderRemiseBox(ref,unavail);
   const type=$("qeType").value, [k,id]=ref.split(":");
   let dyn="";
-  if(k==="k"){const mx=skById(id).mixed;dyn=(mx?sysSegHTML("qe",qeSys):"")+skidDyn(id,type,mx?qeSys:null);}
+  if(k==="k")dyn='<div class="ro">Autre activité skid : décrivez le travail ci-dessous. Le retrait et l\'ajout de bouteilles se font directement dans la page État des moyens.</div>';
   if(type==="accident_travail") dyn=accidentDyn();
   if(type==="remise") dyn=remiseDyn();
   else if(k==="e"&&MOBILE_CFG[id]) dyn=mobileDyn(id,type);
@@ -1580,7 +1603,12 @@ function submitQuick(){
   const ref=$("qeRef").value, type=$("qeType").value, desc=$("qeDesc").value.trim();
   const [k,id]=ref.split(":");
   const team=$("qeTeam")?$("qeTeam").value:"";
-  if(k==="k"){submitSkid(id,type,desc);return;}
+  if(k==="k"){
+    const sk=skById(id);
+    if(!desc){alert("Saisissez la description.");return;}
+    journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_autre",texte:desc,extra:sk.nom,shift:shiftNow()});
+    $("qeDesc").value="";toast("Enregistré dans le registre");render();return;
+  }
   if(type==="accident_travail"){
     if(!desc){alert("Décrivez l'accident.");return;}
     const arr=$("qeArret")?$("qeArret").value:"non";
@@ -3384,109 +3412,79 @@ function skTotals(cat){
   skids.forEach(sk=>sk.comps.forEach(c=>{if(c.cat===cat){t+=c.total;d+=c.dispo;}}));
   return {t,d};
 }
-const SKID_TYPES=[["sortie","Retirer des bouteilles"],["entree","Ajouter / Remettre des bouteilles"],["autre","Autre activité"]];
-function skidAction(comp,type){
-  $("qeType").value=type;qeUpdate();
-  const select=$("qeComp");if(select){select.value=comp;updateSkidProjection();}
-}
+
 function cylinderChange(c,type,q){
   if(!Number.isInteger(q)||q<1||!["entree","sortie"].includes(type))return null;
   const max=type==="entree"?c.total-c.dispo:c.dispo;
   if(q>max)return null;
   return {dispo:c.dispo+(type==="entree"?q:-q),deco:type==="entree"?Math.max(0,(c.deco||0)-q):(c.deco||0)};
 }
-function updateSkidProjection(){
-  const el=$("qeProjection"),select=$("qeComp");if(!el||!select)return;
-  const sk=skById($("qeRef").value.split(":")[1]),c=sk.comps.find(c=>c.k===select.value),type=$("qeType").value;
-  if(!c)return;const max=type==="entree"?c.total-c.dispo:c.dispo;$("qeQty").max=max;
-  const next=cylinderChange(c,type,Number($("qeQty").value));
-  el.textContent=next?`${c.label} : ${c.dispo}/${c.total} → ${next.dispo}/${c.total} disponibles après enregistrement.`:`Quantité invalide : nombre entier entre 1 et ${max}.`;
-}
-function skidDyn(id,type,sys){
-  const sk=skById(id),comps=sk.comps.filter(c=>!sys||sysOfComp(c)===sys);
-  const ramps=[0,1].map(r=>`<section class="entry-ramp"><h3>${r===0?"Rampe Principale":"Rampe Réserve"}</h3>${comps.filter(c=>c.rampe===r).map(c=>`<div class="entry-cylinder"><div><b>${esc(c.label.replace(/^Rampe (Principale|Réserve) · /,""))}</b><small>${c.dispo} / ${c.total} disponibles · ${c.deco||0} déconnectée(s)</small></div><div class="entry-actions"><button type="button" class="btn" ${c.dispo===c.total?"disabled":""} onclick="skidAction('${c.k}','entree')" aria-label="Ajouter · ${esc(c.label)}">+ Ajouter</button><button type="button" class="btn" ${c.dispo===0?"disabled":""} onclick="skidAction('${c.k}','sortie')" aria-label="Retirer · ${esc(c.label)}">− Retirer</button></div></div>`).join("")}</section>`).join("");
-  const initial=`<div class="entry-skid"><div class="step-h"><b>État actuel · ${esc(sk.nom)}</b><small>Les boutons préparent une opération. Seul Enregistrer modifie l'état.</small></div><div class="entry-ramps">${ramps}</div></div>`;
-  if(type==="autre")return initial+`<div class="ro">Autre activité : inspection, remplacement de flexible ou autre travail. Décrivez-le ci-dessous ; l'inventaire reste inchangé.</div>`;
-  const entree=type==="entree",opts=comps.filter(c=>entree?c.dispo<c.total:c.dispo>0);
-  if(!opts.length)return initial+`<div class="ro">${entree?"Aucune bouteille à ajouter : inventaire complet.":"Aucune bouteille disponible à retirer."}</div>`;
-  return initial+`<div class="mob-step"><div class="opgrid2"><label class="tf">Élément<select id="qeComp" onchange="updateSkidProjection()">${opts.map(c=>`<option value="${c.k}">${esc(c.label)} · ${c.dispo}/${c.total}</option>`).join("")}</select></label><label class="tf">Quantité à ${entree?"ajouter":"retirer"}<input id="qeQty" type="number" min="1" step="1" max="${entree?opts[0].total-opts[0].dispo:opts[0].dispo}" value="1" oninput="updateSkidProjection()"></label></div><p id="qeProjection" class="code" role="status" aria-live="polite">Vérifiez l'élément et la quantité avant d'enregistrer.</p></div>`;
-}
-function submitSkid(id,type,desc){
-  const sk=skById(id), sys=sk.mixed?qeSys:null;
-  if(!desc){alert("Saisissez la description.");return;}
-  const tag=sys?`[${sys==="co2"?"CO2":"Poudre"}] `:"";
-  let texte=desc, kind="skid_autre";
-  if(type!=="autre"){
-    const entree=type==="entree";
-    const v=$("qeComp")?$("qeComp").value:"";
-    if(!v){alert("Sélectionnez l'élément concerné.");return;}
-    {
-      const c=sk.comps.find(x=>x.k===v);
-      if(!c||(sys&&sysOfComp(c)!==sys)){alert("Élément hors du système sélectionné.");return;}
-      const q=Number($("qeQty").value),next=cylinderChange(c,type,q);
-      if(!next){alert("Quantité invalide : choisissez un nombre entier dans les limites de cet élément.");return;}
-      Object.assign(c,next);
-      texte=`${c.label} · ${q} bouteille(s) ${entree?"entrée(s) / remise(s) en service":"sortie(s) / manquante(s)"} · ${desc}`;
-    }
-    kind=entree?"skid_entree":"skid_sortie";
+// Ajustement direct d'une ligne de bouteilles : "+" ajoute une bouteille manquante,
+// "reco" reconnecte une bouteille déconnectée, "sortie" retire une bouteille (motif requis ;
+// le motif "Déconnexion" la marque déconnectée au lieu de la retirer de l'inventaire).
+function skidAdjust(k,dir,motif,note){
+  if(!canEdit())return;
+  const sk=skids.find(s=>s.comps.some(c=>c.k===k)), c=sk&&sk.comps.find(x=>x.k===k);
+  if(!c)return;
+  const deco=c.deco||0;
+  if(dir==="reco"){
+    if(deco<1)return;
+    const next=cylinderChange(c,"entree",1); if(!next)return;
+    Object.assign(c,next);
+    journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_entree",texte:`${c.label} · 1 bouteille reconnectée · ${c.dispo}/${c.total} disponibles`,extra:sk.nom,shift:shiftNow()});
+    render();return;
   }
-  journal.push({date:stamp(),ts:Date.now(),par:user(),kind,texte:tag+texte,extra:sk.nom,shift:shiftNow(),sys});
-  $("qeDesc").value="";toast("Enregistré dans le registre");render();
+  if(dir==="entree"){
+    if(c.dispo>=c.total-deco)return;
+    c.dispo++;
+    journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_entree",texte:`${c.label} · 1 bouteille entrée / remise en service · ${c.dispo}/${c.total} disponibles`,extra:sk.nom,shift:shiftNow()});
+    render();return;
+  }
+  if(c.dispo<1)return;
+  if(motif==="Déconnexion"){c.dispo--;c.deco=deco+1;}
+  else{
+    const next=cylinderChange(c,"sortie",1); if(!next)return;
+    Object.assign(c,next);
+  }
+  const m=motif||"Autre";
+  journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_sortie",texte:`${c.label} · 1 bouteille sortie · motif : ${m}${note?` (${note})`:""} · ${c.dispo}/${c.total} disponibles`,extra:sk.nom,shift:shiftNow()});
+  render();
 }
+const SKID_MOTIFS=["Fuite","Vidange","Déconnexion","Contrôle","Autre"];
 // ===== Système d'extinction des skids mixtes (CO2 / Poudre) =====
-let qeSys="co2", qeSysRef=null, skSysModal="co2";
+let skSysModal="co2";
 const sysOfComp=c=>c.cat==="co2"?"co2":"poudre";
 function sysSegHTML(scope,cur){
   const b=(v,t,d,c)=>`<button type="button" class="sysb ${cur===v?"on":""}" style="--c:${c}" aria-pressed="${cur===v}" onclick="setSys('${scope}','${v}')"><span class="sysb-t">${t}</span><small>${d}</small></button>`;
   return `<div class="sysseg" role="group" aria-label="Système d'extinction">${b("co2","CO2","Enceinte Turbine · 20 bouteilles sur 2 rampes","#22d3ee")}${b("poudre","Poudre","Compresseur Turbine · réservoir + 2 Azote N2","#fbbf24")}</div>`;
 }
 function setSys(scope,v){
-  if(scope==="qe"){qeSys=v;qeUpdate();}
-  else{skSysModal=v;renderSkRows();}
+  if(scope==="sk"){skSysModal=v;renderSkRows();}
 }
-// Remise en service / complément : sélection des éléments remis avec quantités
-let skKey=null;
-function openSkidRestore(id){
+// Petite fenêtre de motif pour un retrait de bouteille (les ajouts sont immédiats)
+let skOutKey=null;
+function openSkidOut(k){
   if(!canEdit())return;
-  const sk=skById(id); if(!sk)return;
-  skKey=id; skSysModal="co2";
-  $("skT").textContent="Remettre en service / Compléter — "+sk.nom;
-  $("skMeta").innerHTML=`Poste : <b>${esc(shiftNow())}</b> · saisi par <b>${esc(user())}</b> · ${esc(stamp())}`;
-  renderSkRows();
-  $("skDesc").value="";
-  $("skModal").classList.add("open");$("skDesc").focus();
+  const c=skids.flatMap(s=>s.comps).find(x=>x.k===k); if(!c||c.dispo<1)return;
+  skOutKey=k;
+  $("skOutT").textContent="Retrait d'une bouteille — "+c.label;
+  $("skOutMotif").innerHTML=SKID_MOTIFS.map(m=>`<option>${m}</option>`).join("");
+  $("skOutMotif").value="Fuite";
+  $("skOutNote").value="";
+  $("skOutErr").textContent="";
+  $("skOutModal").classList.add("open");
 }
-function renderSkRows(){
-  const sk=skById(skKey); if(!sk)return;
-  const sys=sk.mixed?skSysModal:null;
-  const rows=sk.comps.filter(c=>c.dispo<c.total&&(!sys||sysOfComp(c)===sys)).map(c=>`<div class="sk-row"><div class="sk-row-l"><b>${c.label}</b><small>manquant : ${c.total-c.dispo} / ${c.total}</small></div>
-    <input type="number" min="0" max="${c.total-c.dispo}" value="0" data-skr="${c.k}" aria-label="Quantité remise"></div>`).join("");
-  $("skRows").innerHTML=(sk.mixed?sysSegHTML("sk",skSysModal):"")+(rows||'<div class="ro">Aucun élément manquant pour ce système.</div>');
+function closeSkidOut(){skOutKey=null;$("skOutModal").classList.remove("open");}
+function confirmSkidOut(){
+  if(!skOutKey)return;
+  const motif=$("skOutMotif").value, note=$("skOutNote").value.trim();
+  if(motif==="Autre"&&!note){$("skOutErr").textContent="Décrivez le motif (autre).";return;}
+  const k=skOutKey;closeSkidOut();skidAdjust(k,"sortie",motif,note);
 }
-function closeSkid(){skKey=null;$("skModal").classList.remove("open");}
-function confirmSkid(){
-  if(!skKey)return;
-  const sk=skById(skKey), d=$("skDesc").value.trim();
-  if(!d){alert("Saisissez la description.");return;}
-  const sys=sk.mixed?skSysModal:null;
-  const parts=[],changes=[];
-  for(const inp of document.querySelectorAll("#skRows [data-skr]")){
-    const q=Number(inp.value);if(q===0)continue;
-    const c=sk.comps.find(x=>x.k===inp.dataset.skr),next=c&&cylinderChange(c,"entree",q);
-    if(!next){alert("Quantité invalide : aucun changement enregistré.");return;}
-    changes.push({c,next,q});
-  }
-  changes.forEach(({c,next,q})=>{Object.assign(c,next);parts.push(`${c.label} +${q}`);});
-  const wasHs=sk.hs; sk.hs=false;
-  const tag=sys?`[${sys==="co2"?"CO2":"Poudre"}] `:"";
-  const txt=tag+(parts.length?parts.join(" · "):"aucun élément remis")+(wasHs?" · skid remis en service":"")+" · "+d;
-  journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_compl",texte:txt,extra:sk.nom,shift:shiftNow(),sys});
-  closeSkid();toast("Remise en service enregistrée");render();
-}
-$("skCancel").onclick=closeSkid;
-$("skSave").onclick=confirmSkid;
-$("skModal").addEventListener("keydown",e=>{if(e.key==="Escape")closeSkid();});
-$("skModal").addEventListener("click",e=>{if(e.target.id==="skModal")closeSkid();});
+$("skOutCancel").onclick=closeSkidOut;
+$("skOutSave").onclick=confirmSkidOut;
+$("skOutModal").addEventListener("keydown",e=>{if(e.key==="Escape")closeSkidOut();});
+$("skOutModal").addEventListener("click",e=>{if(e.target.id==="skOutModal")closeSkidOut();});
 // ===== Les Skids · vue HMI : bouteilles visuelles, côté actif, alertes courtes =====
 function btIcon(st){
   const d={ok:'<rect x="3" y="6" width="10" height="17" rx="4" class="bt-f"/><rect x="5.5" y="1" width="5" height="4" rx="1" class="bt-f"/>',
@@ -3560,23 +3558,41 @@ function sysBlock(kind,comps,sk){
 }
 function skxRamps(cs,kind,sk,idx){
   const isP=((sk.actif||{})[kind]||"Réserve")==="Principal";
+  const can=canEdit();
+  const normOf=c=>c.total-(c.deco||0);
+  const ctl=(c)=>{
+    if(!can)return `<span class="skx-rc"><b>${c.dispo}</b> / ${normOf(c)}</span>`;
+    const dec=(c.deco||0)>0;
+    return `<span class="skx-ctl">
+      <button type="button" class="skx-b" ${c.dispo<1?"disabled":""} aria-label="Retirer · ${esc(c.label)}" onclick="openSkidOut('${c.k}')" title="Retirer une bouteille (motif demandé)">−</button>
+      <button type="button" class="skx-b" ${c.dispo>=normOf(c)?"disabled":""} aria-label="Ajouter · ${esc(c.label)}" onclick="skidAdjust('${c.k}','entree')" title="Ajouter une bouteille (immédiat)">+</button>
+      ${dec?`<button type="button" class="skx-b skx-reco" aria-label="Reconnecter · ${esc(c.label)}" onclick="skidAdjust('${c.k}','reco')" title="Reconnecter une bouteille déconnectée">Reconnecter</button>`:""}
+    </span>`;
+  };
+  const line=(c)=>{
+    const n=normOf(c), v=c.dispo, cls=v===0?"is-zero":v<n?"is-low":"is-ok";
+    return `<div class="skx-cyl ${cls}">
+      <span class="skx-cyl-n">${esc(shortName(c))}</span>
+      <span class="skx-cyl-v">Normal&nbsp;: <b>${n}</b><span class="skx-cyl-sep">·</span>Actuel&nbsp;: <b>${v}</b>${c.deco?`<em class="skx-deco">${c.deco} déconnectée${c.deco>1?"s":""}</em>`:""}</span>
+      ${ctl(c)}
+    </div>`;
+  };
   return [0,1].map(r=>{
     const rc=cs.filter(c=>c.rampe===r); if(!rc.length)return "";
-    const d=rc.reduce((a,c)=>a+c.dispo,0), t=rc.reduce((a,c)=>a+c.total,0), x=rc.reduce((a,c)=>a+(c.deco||0),0);
-    const u=unitsOf(rc), al=alertsOf(rc,true), act=(r===0)===isP;
-    const vis=u.length<=12
-      ? `<div class="skx-seg" style="--i0:${idx}">${u.map((q,k)=>`<i class="${q}" style="--k:${k}"></i>`).join("")}</div>`
-      : `<div class="skx-bar"><i class="ok" style="width:${(d/t*100).toFixed(2)}%"></i><i class="deco" style="width:${(x/t*100).toFixed(2)}%"></i></div>`;
-    return `<div class="skx-r ${act?"is-act":""}">
-      <div class="skx-rt"><span class="skx-rn">${r===0?"Rampe Principale":"Rampe Réserve"}</span>${act?'<span class="skx-on"><i></i>En service</span>':""}<span class="skx-rc"><b>${d}</b> / ${t}</span></div>
-      ${vis}
-      ${al.length?`<ul class="skx-iss">${al.map(a=>`<li class="${a.t}">${esc(a.txt)}</li>`).join("")}</ul>`:""}
+    const norm=rc.reduce((a,c)=>a+normOf(c),0), d=rc.reduce((a,c)=>a+c.dispo,0);
+    const act=(r===0)===isP;
+    const cylCls=d===0?"is-zero":d<norm?"is-low":"is-ok";
+    const ratio=norm?d/norm*100:100;
+    return `<div class="skx-r ${act?"is-act":""} ${cylCls}">
+      <div class="skx-rt"><span class="skx-rn">${r===0?"Rampe Principale":"Rampe Réserve"}</span>${act?'<span class="skx-on"><i></i>En service</span>':""}<span class="skx-rc"><b>${d}</b> / ${norm}</span></div>
+      <div class="skx-bar"><i class="${d===0?"fail":d<norm?"deco":"ok"}" style="width:${ratio.toFixed(2)}%"></i></div>
+      ${rc.map(line).join("")}
     </div>`;
   }).join("");
 }
 function skidCardsHTML(){
   return skids.map((sk,idx)=>{
-    const st=skStatus(sk), can=canEdit();
+    const st=skStatus(sk);
     const cls=st.cls==="s-ok"?"is-ok":st.cls==="s-fail"?"is-fail":"is-warn";
     const txt=st.cls==="s-warn"?"Dégradé":st.txt;
     const sys=(kind,cat,lbl,cl)=>{
@@ -3584,11 +3600,9 @@ function skidCardsHTML(){
       const d=cs.reduce((a,c)=>a+c.dispo,0), t=cs.reduce((a,c)=>a+c.total,0);
       return `<section class="skx-sys ${cl}"><div class="skx-sh"><span>${lbl}</span><b>${d} / ${t}</b></div>${skxRamps(cs,kind,sk,idx)}</section>`;
     };
-    const btn=(can&&(sk.hs||st.cls!=="s-ok"))?`<button class="skx-act" onclick="openSkidRestore('${sk.id}')">Remettre en service / Compléter</button>`:"";
     return `<article class="skx-card ${cls}" style="--i:${idx}">
       <header class="skx-hd"><div><h3>${esc(sk.nom)}</h3><span class="skx-tag">${esc(sk.tag)}</span></div><span class="skx-st"><i></i>${txt}</span></header>
       ${sys("co2","co2","CO2","co")}${sys("poudre","azote","Poudre · Azote N2","pd")}
-      ${btn}
     </article>`;
   }).join("");
 }
@@ -3615,7 +3629,7 @@ function skidsSectionHTML(){
       ${cell("Systèmes sur Réserve",res,all,"",null)}
     </div>
     <div class="skx-tools">
-      <div class="skx-leg"><span><i style="background:#34d399"></i>Disponible</span><span><i style="background:repeating-linear-gradient(45deg,#f59e0b 0 3px,#92600a 3px 6px)"></i>Déconnectée</span><span><i style="border:1px dashed #4b5b78"></i>Manquante</span></div>
+      <div class="skx-leg"><span><i style="background:#34d399"></i>Actuel = Normal</span><span><i style="background:#f59e0b"></i>Actuel &lt; Normal</span><span><i style="background:#ef4444"></i>Actuel = 0</span><span><i style="background:repeating-linear-gradient(45deg,#f59e0b 0 3px,#92600a 3px 6px)"></i>Déconnectée</span></div>
       <button type="button" class="skx-exp" onclick="exportSkids()">⬇ Exporter Excel</button>
     </div>
     <div class="skx-grid">${skidCardsHTML()}</div></section>`;
