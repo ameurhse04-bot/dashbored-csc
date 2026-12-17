@@ -889,6 +889,25 @@ body{background:radial-gradient(1100px 560px at 85% -12%,rgba(34,211,238,.07),tr
 .skx-bar{display:flex;height:8px;border-radius:99px;background:#16203a;overflow:hidden;margin-top:9px}
 .skx-bar i{display:block;height:100%;transform-origin:left;animation:skxGrow .9s cubic-bezier(.2,.8,.2,1) backwards}
 .skx-bar i.ok{background:#34d399}.skx-bar i.deco{background:#f59e0b}
+.skx-cyl{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-top:8px;border-radius:9px;background:#0c1526;border:1px solid var(--line);border-inline-start:3px solid var(--line);transition:border-color .3s ease}
+.skx-cyl.is-ok{border-inline-start-color:#34d399}
+.skx-cyl.is-low{border-inline-start-color:#f59e0b}
+.skx-cyl.is-zero{border-inline-start-color:#ef4444}
+.skx-cyl-n{font-size:13px;font-weight:600;color:#cbd5e1}
+.skx-cyl-v{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.skx-cyl-v b{color:#e5edf7;font-weight:600}
+.skx-cyl.is-low .skx-cyl-v b:last-of-type{color:#fcd34d}
+.skx-cyl.is-zero .skx-cyl-v b:last-of-type{color:#fca5a5}
+.skx-cyl-sep{margin:0 6px;color:#334155}
+.skx-deco{font-style:normal;font-size:11px;color:#fbbf24;margin-inline-start:8px}
+.skx-ctl{margin-inline-start:auto;display:flex;gap:6px}
+.skx-b{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#101b30;color:#e2e8f0;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .2s ease,box-shadow .2s ease,transform .15s ease}
+.skx-b:not(:disabled):hover{border-color:var(--cy);box-shadow:0 0 10px rgba(34,211,238,.3);transform:translateY(-1px)}
+.skx-b:disabled{opacity:.3;cursor:not-allowed}
+.skx-b.skx-reco{width:auto;padding:0 10px;font-size:12px;color:#fbbf24;border-color:#78350f;background:#231a08}
+.skx-b.skx-reco:not(:disabled):hover{border-color:#f59e0b;box-shadow:0 0 10px rgba(245,158,11,.3)}
+.skx-bar i.fail{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+@media(max-width:640px){.skx-cyl{flex-wrap:wrap}.skx-ctl{width:100%;justify-content:flex-end}.skx-b.skx-reco{flex:1}}
 .skx-iss{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}
 .skx-iss li{position:relative;padding-inline-start:14px;font-size:12px;line-height:1.45;color:#fca5a5}
 .skx-iss li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -3395,6 +3414,7 @@ function cylinderChange(c,type,q){
   if(q>max)return null;
   return {dispo:c.dispo+(type==="entree"?q:-q),deco:type==="entree"?Math.max(0,(c.deco||0)-q):(c.deco||0)};
 }
+function updateSkidProjection(){}
 // Ajustement direct depuis les cartes : "+" ajoute une bouteille manquante, "reco" reconnecte
 // une bouteille déconnectée, "sortie" retire une bouteille disponible (motif requis ; le motif
 // "Déconnexion" la marque déconnectée au lieu de la sortir de l'inventaire).
@@ -3427,60 +3447,31 @@ function skidAdjust(k,dir,motif,note){
   render();
 }
 const SKID_MOTIFS=["Fuite","Vidange","Déconnexion","Contrôle","Autre"];
-// ===== Système d'extinction des skids mixtes (CO2 / Poudre) =====
-let qeSys="co2", qeSysRef=null, skSysModal="co2";
-const sysOfComp=c=>c.cat==="co2"?"co2":"poudre";
-function sysSegHTML(scope,cur){
-  const b=(v,t,d,c)=>`<button type="button" class="sysb ${cur===v?"on":""}" style="--c:${c}" aria-pressed="${cur===v}" onclick="setSys('${scope}','${v}')"><span class="sysb-t">${t}</span><small>${d}</small></button>`;
-  return `<div class="sysseg" role="group" aria-label="Système d'extinction">${b("co2","CO2","Enceinte Turbine · 20 bouteilles sur 2 rampes","#22d3ee")}${b("poudre","Poudre","Compresseur Turbine · réservoir + 2 Azote N2","#fbbf24")}</div>`;
-}
-function setSys(scope,v){
-  if(scope==="qe"){qeSys=v;qeUpdate();}
-  else{skSysModal=v;renderSkRows();}
-}
-// Remise en service / complément : sélection des éléments remis avec quantités
-let skKey=null;
-function openSkidRestore(id){
+// ===== Retrait d'une bouteille : petite fenêtre de motif =====
+let skOutKey=null;
+function openSkidOut(k){
   if(!canEdit())return;
-  const sk=skById(id); if(!sk)return;
-  skKey=id; skSysModal="co2";
-  $("skT").textContent="Remettre en service / Compléter — "+sk.nom;
-  $("skMeta").innerHTML=`Poste : <b>${esc(shiftNow())}</b> · saisi par <b>${esc(user())}</b> · ${esc(stamp())}`;
-  renderSkRows();
-  $("skDesc").value="";
-  $("skModal").classList.add("open");$("skDesc").focus();
+  const c=skids.flatMap(s=>s.comps).find(x=>x.k===k); if(!c)return;
+  skOutKey=k;
+  $("skOutT").textContent="Retrait d'une bouteille — "+shortName(c);
+  const sel=$("skOutMotif");
+  sel.innerHTML=SKID_MOTIFS.map(m=>`<option value="${m}">${m}</option>`).join("");
+  sel.value="Fuite";
+  $("skOutNote").value="";$("skOutErr").textContent="";
+  $("skOutModal").classList.add("open");sel.focus();
 }
-function renderSkRows(){
-  const sk=skById(skKey); if(!sk)return;
-  const sys=sk.mixed?skSysModal:null;
-  const rows=sk.comps.filter(c=>c.dispo<c.total&&(!sys||sysOfComp(c)===sys)).map(c=>`<div class="sk-row"><div class="sk-row-l"><b>${c.label}</b><small>manquant : ${c.total-c.dispo} / ${c.total}</small></div>
-    <input type="number" min="0" max="${c.total-c.dispo}" value="0" data-skr="${c.k}" aria-label="Quantité remise"></div>`).join("");
-  $("skRows").innerHTML=(sk.mixed?sysSegHTML("sk",skSysModal):"")+(rows||'<div class="ro">Aucun élément manquant pour ce système.</div>');
+function closeSkidOut(){skOutKey=null;$("skOutModal").classList.remove("open");}
+function confirmSkidOut(){
+  if(!skOutKey)return;
+  const motif=$("skOutMotif").value, note=$("skOutNote").value.trim();
+  if(motif==="Autre"&&!note){$("skOutErr").textContent="Précisez le motif (texte libre).";return;}
+  const k=skOutKey;closeSkidOut();
+  skidAdjust(k,"sortie",motif,note);
 }
-function closeSkid(){skKey=null;$("skModal").classList.remove("open");}
-function confirmSkid(){
-  if(!skKey)return;
-  const sk=skById(skKey), d=$("skDesc").value.trim();
-  if(!d){alert("Saisissez la description.");return;}
-  const sys=sk.mixed?skSysModal:null;
-  const parts=[],changes=[];
-  for(const inp of document.querySelectorAll("#skRows [data-skr]")){
-    const q=Number(inp.value);if(q===0)continue;
-    const c=sk.comps.find(x=>x.k===inp.dataset.skr),next=c&&cylinderChange(c,"entree",q);
-    if(!next){alert("Quantité invalide : aucun changement enregistré.");return;}
-    changes.push({c,next,q});
-  }
-  changes.forEach(({c,next,q})=>{Object.assign(c,next);parts.push(`${c.label} +${q}`);});
-  const wasHs=sk.hs; sk.hs=false;
-  const tag=sys?`[${sys==="co2"?"CO2":"Poudre"}] `:"";
-  const txt=tag+(parts.length?parts.join(" · "):"aucun élément remis")+(wasHs?" · skid remis en service":"")+" · "+d;
-  journal.push({date:stamp(),ts:Date.now(),par:user(),kind:"skid_compl",texte:txt,extra:sk.nom,shift:shiftNow(),sys});
-  closeSkid();toast("Remise en service enregistrée");render();
-}
-$("skCancel").onclick=closeSkid;
-$("skSave").onclick=confirmSkid;
-$("skModal").addEventListener("keydown",e=>{if(e.key==="Escape")closeSkid();});
-$("skModal").addEventListener("click",e=>{if(e.target.id==="skModal")closeSkid();});
+$("skOutCancel").onclick=closeSkidOut;
+$("skOutSave").onclick=confirmSkidOut;
+$("skOutModal").addEventListener("keydown",e=>{if(e.key==="Escape")closeSkidOut();});
+$("skOutModal").addEventListener("click",e=>{if(e.target.id==="skOutModal")closeSkidOut();});
 // ===== Les Skids · vue HMI : bouteilles visuelles, côté actif, alertes courtes =====
 function btIcon(st){
   const d={ok:'<rect x="3" y="6" width="10" height="17" rx="4" class="bt-f"/><rect x="5.5" y="1" width="5" height="4" rx="1" class="bt-f"/>',
